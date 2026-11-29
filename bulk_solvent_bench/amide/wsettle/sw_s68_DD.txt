@@ -1,0 +1,7 @@
+# /scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_DD itr 100-199
+always on  n  439  weight when on: median 1.006  10% 0.258  90%  3.681  share of total weight 0.517
+switching  n  681  weight when on: median 0.975  10% 0.160  90%  5.091  share of total weight 0.483
+per-itr events: switching restraints >1.3x 6563, on/off 3992;  always-on >1.3x 509
+on  runs: n 1622  median 7 itr  25% 6  75% 12  max 67
+off runs: n 1689  median 4 itr  25% 4  75% 7  max 75
+fraction of time on (switchers): median 0.57

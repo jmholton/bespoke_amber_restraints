@@ -4,6 +4,11 @@ Two Claude sessions score the same 1aho MD runs in different ways. This file put
 from the same picture. Details: `MD_BULK_SOLVENT_FINDINGS.md` and `MD_BULK_SOLVENT_STRATEGY.md` (bulk-solvent session,
 here) and `WEIGHTS_AND_B.md` (restraint-weight / B-factor session, bespoke_amber_restraints repo root).
 
+**New best R-free (2026-11-28):** the 2022 msander 48-copy ensemble, scored unrefined with the squish solvent map,
+gives R-free 0.0964 (phenix 0-cycle 0.0953; after 3 phenix macro cycles 0.0599/0.0940). merge_all gives 0.0992-0.0996.
+The start model was picked by R-free from 361, so it is not clean. Refmac's supercell R reads about
+0.013 higher, which hid this in 2022. Details, files and caveats: `MSANDER_48COPY_BEST.md`.
+
 ## The two measures
 
 - **Pipeline R** (weights/B session): the R factor of each iteration's MD ensemble average (protein + solvent, every
@@ -290,3 +295,17 @@ Energy per copy, two runs per arm (`amide/worst_restraints_s68_16arms_101-199.tx
 
 The restraints favour HID54 / HIE64 (`DE`, lowest whole-cell pair); the refinement's HD1 signal favours HIP54 / HID64.
 Crystallisation was from ammonium acetate (chloride possible, JH): an NH4+ donating to His64 ND1 would fit HIE64.
+
+### 13 more runs over itr 101-199 (2026-11-28)
+
+Replicate `DD_r2`, same-salt controls (`QD_u`, `MD_u`, `PD_u`, `PE_u`: DD's salt, extra charge uncountered), NH4+ on
+HOH51 (`DE_n`, `DD_n`) and a salt series on `DD`/`DE` (0.17, 0.34, 1.36 M). Full tables in `HIS_PROTONATION_1AHO.md`;
+energies in `amide/worst_restraints_final13_101-199.txt`.
+- His54 NE2 strain follows the number of HIP54 copies with no extra acetate (0.02-0.04, 0.12, 0.19, 0.25-0.27 for
+  0, 1, 2, 4 of 4); pipeline R keeps the charge ordering (33.07-33.30 % neutral vs 33.69-33.79 % all HIP, same salt).
+- HIE64 has the lower His64 NE2 strain at every salt (0.19-0.26 vs 0.30-0.52). `DD_r2` His64 NE2 0.30 vs `DD` 0.52.
+- NH4+ on HOH51 stays on ND1 only with HIE64 (copies 1/3/4 within 3.3 Å 92/63/27 % of itr; copy 2 left), but costs
+  +20 whole-cell and +0.7 point R against `DE`.
+- 1.36 M: R 0.5-0.9 point worse and His54 NE2 strained even neutral. 0.17-0.34 M about equal to 0.68 M.
+- Releases (release_itr=1) stay at about 20 active protein restraints switched off per itr from itr 26 to 199 in all
+  18 runs; seeds are mostly disulfide SG (Cys16, 22, 46, 48) and His64 OXT (`amide/wsettle/rel_end.txt`).

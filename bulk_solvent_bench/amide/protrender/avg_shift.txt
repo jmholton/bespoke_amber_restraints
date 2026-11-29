@@ -1,0 +1,55 @@
+protein heavy atoms (2020): mean-position shift Q3->Q4: median 0.039  mean 0.099  rms 0.314 A; >0.3 A: 4.7%, >0.5 A: 3.1%, >1 A: 1.5%
+  noise (odd vs even itr means, same span):    median 0.013  mean 0.018  rms 0.027 A; >0.3 A: 0.0%, >0.5 A: 0.0%, >1 A: 0.0%
+  rms fluctuation (heavy): Q3 0.412  Q4 0.421 A; per-atom rmsf change Q4-Q3 median +0.001, |change|>0.2 A: 2.9%
+  backbone shift median 0.034 rms 0.057; side-chain shift median 0.049 rms 0.444
+  residues (of 256, 4 copies) holding 50% / 80% of the summed squared shift: 2 / 8
+  top 20 residue-copies by max heavy-atom shift (A), with copy and atom:
+    Arg18 (copy 4) NH2  shift 5.11  noise 0.17  rmsf 3.32->1.84
+    Arg56 (copy 1) NH2  shift 4.56  noise 0.05  rmsf 1.82->2.11
+    Thr27 (copy 3) CG2  shift 2.39  noise 0.04  rmsf 0.76->0.44
+    Arg18 (copy 3) NH1  shift 2.06  noise 0.09  rmsf 0.86->2.28
+    Glu25 (copy 4) OE1  shift 1.90  noise 0.04  rmsf 0.57->0.73
+    Arg18 (copy 1) NH1  shift 1.63  noise 0.09  rmsf 2.54->1.05
+    Glu24 (copy 2) CG   shift 1.54  noise 0.05  rmsf 0.36->0.91
+    Lys30 (copy 4) NZ   shift 1.41  noise 0.31  rmsf 2.14->2.31
+    Hid54 (copy 3) NE2  shift 1.39  noise 0.02  rmsf 1.06->0.75
+    Val10 (copy 2) CG1  shift 1.38  noise 0.06  rmsf 0.41->1.44
+    Lys30 (copy 1) NZ   shift 1.34  noise 0.05  rmsf 2.15->2.31
+    Glu24 (copy 1) OE1  shift 1.32  noise 0.13  rmsf 1.98->1.79
+    Lys30 (copy 2) NZ   shift 1.26  noise 0.15  rmsf 2.07->2.61
+    Lys58 (copy 3) NZ   shift 1.13  noise 0.05  rmsf 1.11->0.39
+    Asp53 (copy 2) OD2  shift 0.98  noise 0.03  rmsf 1.05->1.04
+    Lys58 (copy 4) NZ   shift 0.90  noise 0.01  rmsf 1.13->0.82
+    Asp9 (copy 4) OD2  shift 0.86  noise 0.12  rmsf 1.65->2.06
+    Asp9 (copy 1) OD1  shift 0.85  noise 0.07  rmsf 1.31->1.63
+    Glu24 (copy 4) OE1  shift 0.74  noise 0.13  rmsf 2.07->2.07
+    Asp9 (copy 2) OD1  shift 0.73  noise 0.10  rmsf 1.15->1.71
+
+per-copy rigid-body fit of backbone (N CA C O) mean positions, Q3 -> Q4 (and odd -> even, noise):
+  Q3->Q4    copy 1: translation 0.011 A, rotation 0.052 deg; backbone rms shift 0.058 -> after fit 0.056 A
+  Q3->Q4    copy 2: translation 0.006 A, rotation 0.079 deg; backbone rms shift 0.049 -> after fit 0.047 A
+  Q3->Q4    copy 3: translation 0.012 A, rotation 0.097 deg; backbone rms shift 0.065 -> after fit 0.062 A
+  Q3->Q4    copy 4: translation 0.014 A, rotation 0.056 deg; backbone rms shift 0.056 -> after fit 0.054 A
+  odd->even copy 1: translation 0.003 A, rotation 0.017 deg; backbone rms shift 0.014 -> after fit 0.013 A
+  odd->even copy 2: translation 0.004 A, rotation 0.036 deg; backbone rms shift 0.020 -> after fit 0.019 A
+  odd->even copy 3: translation 0.002 A, rotation 0.035 deg; backbone rms shift 0.015 -> after fit 0.014 A
+  odd->even copy 4: translation 0.003 A, rotation 0.025 deg; backbone rms shift 0.012 -> after fit 0.012 A
+
+Fcalc from quarter-mean protein structures, B = 5 + 8pi^2 rmsf^2/3 (approximates the ensemble; protein only, P1):
+  Q3 model vs Q4 model                         R 0.1039
+  coordinates move, B (rmsf) frozen at Q3      R 0.0980
+  B (rmsf) changes, coordinates frozen at Q3   R 0.0504
+  top  2 residue-copies frozen at Q3           R 0.0994   (Arg56/1 Arg18/4)
+  top  8 residue-copies frozen at Q3           R 0.0895   (Arg56/1 Arg18/4 Thr27/3 Arg18/3 Glu24/2 Val10/2 Lys30/4 Arg18/1)
+  top 20 residue-copies frozen at Q3           R 0.0821   (Arg56/1 Arg18/4 Thr27/3 Arg18/3 Glu24/2 Val10/2 Lys30/4 Arg18/1)
+
+restrained protein atoms present in both quarters: 1984
+  mean-position shift Q3->Q4: median 0.038 A (noise 0.013)
+  restraint reference-point shift (quarter-mean): median 0.000 A, >0.05 A 16.3%
+  weight: median Q3 0.071 Q4 0.034; median |log(wQ4/wQ3)| nan; >2x change 30.5%
+  Spearman: atom shift vs ref-point shift 0.08; vs |log weight change| 0.31
+    |log w change| 0.00-0.25 (n  925): median atom shift 0.031 A
+    |log w change| 0.25-0.50 (n  305): median atom shift 0.045 A
+    |log w change| 0.50-1.00 (n  266): median atom shift 0.051 A
+    |log w change| 1.00-9.00 (n  421): median atom shift 0.046 A
+  atom-to-reference distance (mean pos vs mean ref point): median Q3 0.125 Q4 0.129 A

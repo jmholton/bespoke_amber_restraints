@@ -1,0 +1,6 @@
+DD     itr 101-125: release in 22 of 25 itr, 3.0 seeds and 64 atoms reset per itr (1% water); top seeds:
+        SG Cys16 11  SG Cys46 11  SG Cys22 10  SG Cys48 8  OXT His64 4  N Gly61 3
+DE     itr 101-125: release in 21 of 25 itr, 3.0 seeds and 65 atoms reset per itr (0% water); top seeds:
+        SG Cys46 12  SG Cys22 11  SG Cys16 9  OXT His64 4  SG Cys12 4  SG Cys48 4
+DD_r2  itr 101-125: release in 21 of 25 itr, 2.9 seeds and 56 atoms reset per itr (0% water); top seeds:
+        SG Cys46 12  SG Cys22 12  SG Cys16 10  SG Cys48 8  N Ser33 3  OXT His64 3

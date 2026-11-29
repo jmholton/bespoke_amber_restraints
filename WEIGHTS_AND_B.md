@@ -134,6 +134,24 @@ C and O template coordinates). Scripts: `amide/salt068_base.csh`, `setup_s68_bui
 - **B by location (`Bfac_map=refine`):** before 660bced its field update moved every voxel, so a water-only field
   was driven to the floor inside the protein (64-89% of voxels below B 5 by itr 199) and never beat per-atom B. The
   update is now masked to where the selected atoms went in the frames (5-13% of voxels); not retested since.
+- **Restrained atoms' B can be held apart from the rest: `Bfac_restrained`** (2026-11-29). `adjust` (default) leaves
+  them to the per-atom update; `freeze` keeps their B from before each update, so only unrestrained atoms evolve;
+  `lower` multiplies their old B by `Bfac_restrained_lower` (0.8) every iteration; a number sets their B to it.
+  Restrained = weight >= `cutoff_weight` in the just-updated restraint list. It acts after the B update and any
+  smoothing, and `lower` or a number also acts on iterations without a B update. Hydrogens count as unrestrained.
+  The aim: an atom whose weight is climbing should not also be able to fix its residual by changing B. Tests
+  `ff19_opc_s68_DD_{Bfr,B0,Bp5}` (fork of s68_DD at itr 200, `bulk_solvent_bench/amide/launch_Bref.sh`).
+  At itr 211-235, against Fobs (R-work / R-free of the 25-iteration ensemble): control 0.244 / 0.237, free per-atom
+  B 0.215 / 0.212, freeze 0.220 / 0.217, restrained at B 0 0.226 / 0.223. Releases stayed at 23-26 per iteration.
+- **Multiply mode is absorbing at B 0.** `Bfac_update_diffmap.com mod_mode=mult` sets new B = B x factor, and B is
+  written to 2 decimals, so an atom that reaches 0.00 never rises again. With `Bfac_min=0` this traps atoms: in
+  `DD_B0` 816 protein atoms sat at 0 by itr 235, about 170 of them no longer restrained, and part of the disulfide
+  sulfurs' "pinning at 0" in the earlier per-atom runs is this. Use `Bfac_min=0.5` with mult. gemmi renders 0.5 and 0
+  alike, since its blur raises the lowest B to 7.43 either way (arm `DD_Bp5`).
+- **Pipeline R is R against `reference.mtz`, not Fobs.** `fofc_Rplot.txt` comes from `diff.com reference.mtz
+  avg_lastN.mtz`, i.e. against the 2mFo-DFc amplitudes. On the same s68_DD itr-200 Fcalc it reads 33.3% against the
+  usual reference, 35.4% against the alt48 2mFo-DFc, and 26.3% against Fobs at alt48 phases. To compare runs with
+  different references, score against Fobs: `bulk_solvent_bench/amide/refmaps/fobs_R.py`.
 
 ## Map probes
 

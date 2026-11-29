@@ -1,0 +1,6 @@
+DD     itr 176-199: release in 20 of 24 itr, 3.4 seeds and 69 atoms reset per itr (0% water); top seeds:
+        SG Cys48 11  SG Cys16 8  SG Cys46 8  O Cys16 6  OXT His64 5  SG Cys22 5
+DE     itr 176-199: release in 19 of 24 itr, 2.7 seeds and 66 atoms reset per itr (0% water); top seeds:
+        SG Cys22 8  SG Cys46 8  SG Cys16 8  SG Cys48 6  SG Cys12 3  O Trp38 2
+DD_r2  itr 176-199: release in 15 of 24 itr, 2.6 seeds and 47 atoms reset per itr (0% water); top seeds:
+        SG Cys48 12  SG Cys46 8  SG Cys16 7  SG Cys22 7  N Ser33 4  SG Cys12 3

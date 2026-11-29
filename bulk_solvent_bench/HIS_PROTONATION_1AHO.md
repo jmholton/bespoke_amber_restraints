@@ -5,8 +5,8 @@ Two lines of evidence, each with its own blind spots:
 - **X-ray** (the refinement session, 25 Nov): H omit maps and add-H controls on two refined models (bxfield gb3 and
   best_so_far), plus a His54 ring-flip test. This evidence sees the H directly but is noisy: one H is 2-3 null sd.
 - **MD** (this session, 25-27 Nov): 16 restrained ff19SB/OPC runs of the P212121 cell (4 copies), crystallisation salt
-  0.68 M ammonium acetate, every His54 × His64 combination, most in duplicate; 13 more runs (launched 27 Nov) are
-  at itr ~123 of 200, with interim results below. This sees the H only indirectly:
+  0.68 M ammonium acetate, every His54 × His64 combination, most in duplicate; 13 more runs (27-28 Nov: replicate,
+  same-salt controls, NH4+ at His64 ND1, salt series), results below. This sees the H only indirectly:
   through how far each atom (and nearby waters) must be pulled to stay in its density. It depends on the force field
   and solvent model.
 
@@ -20,11 +20,13 @@ Two lines of evidence, each with its own blind spots:
 For MD the best single choice is **HID54 / HID64 (`DD`)**. It keeps every firm X-ray result: HD1 on both His, no
 HE2 on His64, M ring. It drops only the weakest one, His54 HE2 at 1.2 null sd. It also avoids the one large MD
 penalty, the strain of a fully charged His54. Its weak point is His64, where MD prefers HIE (below). `DD` now has a
-replicate (`DD_r2`, interim).
+replicate (`DD_r2`).
 
-**New since 27 Nov (interim, itr 101-121):** an NH4+ placed on crystal water HOH51 stays H-bonded to His64 ND1 only
-when ND1 carries no H (HIE64); with HID64 it is pushed away at once. So the MD's preference for HIE64 and the
-"NH4+ at HOH51" idea go together, and the X-ray HD1 peak decides between them (analysis 3 below).
+**New since 27 Nov (final, itr 101-199):** an NH4+ placed on crystal water HOH51 stays H-bonded to His64 ND1 only
+when ND1 carries no H (HIE64; 2-3 copies of 4); with HID64 it is pushed away at once. But in MD the NH4+ fits the
+density worse than water (+20 whole-cell, +0.7 point R), so MD does not support NH4+ there. The same-salt controls
+confirm that His54 strain comes from its charge, not the counter-acetates, and HIE64 beats HID64 at every salt
+concentration (0.17-1.36 M). Best guess unchanged; the X-ray HD1 peak still decides His64 (analysis 3 below).
 
 ## His54
 
@@ -71,8 +73,11 @@ when ND1 carries no H (HIE64); with HID64 it is pushed away at once. So the MD's
 
 **Reading [inferred].**
 - HD1 is certain. HE2 is at most partial: the X-ray wants some, and MD rejects a full charge on every copy.
-- A His near its pKa in the crystallisation buffer, mostly HID with a minority His⁺, fits both. The actual
-  crystallisation pH is not recorded here. Unbuffered ammonium acetate is near pH 7, above His's usual pKa of about 6.5.
+- A His near its pKa in the crystallisation buffer, mostly HID with a minority His⁺, fits both. The 1aho entry gives
+  crystallisation pH 6.8 (REMARK 280 / `_exptl_crystal_grow.pH`; no precipitant recorded) and data at 287 K. At pH 6.8 a
+  His of pKa about 6.5 is about one third His⁺ [inferred]. The papers give 0.2 M ammonium acetate, but the crystals
+  were grown by evaporation, so the final salt was higher (JH, 2026-11-29); the example's 0.68 M
+  (`1aho_example_runme.com` `salt_conc`) is a plausible guess for it.
 - Partners: in the 1aho model a water sits 2.81 Å from ND1. It also bridges to Gln37 OE1 of a neighbouring copy
   (copy 4, residue 229). This suits ND1-H donating to it [inferred].
 - NE2 has a water at 3.20 Å, which is nearer to Leu29 O (2.88 Å).
@@ -107,8 +112,9 @@ when ND1 carries no H (HIE64); with HID64 it is pushed away at once. So the MD's
     the two crystal waters.
   - The His64 strain is worst when His54 also carries HD1, a cross-talk whose cause is open. It is not a rotamer change:
     His64 stays χ1 trans and χ2 +56 to +73° in every frame. Nor is it a ring-label assignment.
-  - But the `DD` replicate does not repeat it so far: His64 NE2 0.19 in `DD_r2` vs 0.53 in `DD` over itr 101-121
-    (interim). The cross-talk may be run-to-run scatter.
+  - The `DD` replicate repeats it only partly: His64 NE2 0.30 in `DD_r2` vs 0.52 in `DD` (itr 101-199). The
+    cross-talk is within run-to-run scatter; HID64 strain itself (0.30-0.62 in all 11 HID64 runs vs 0.15-0.31 HIE64)
+    is not.
   - `DE` (HID54 / HIE64) has the lowest whole-cell pair, 127 and 129.
   - Replicates scatter by up to 11, so the totals only lean.
 
@@ -127,17 +133,17 @@ when ND1 carries no H (HIE64); with HID64 it is pushed away at once. So the MD's
   - best_so_far has partial waters (occupancy 0.10-0.11) 1.93 and 2.39 Å from ND1. That is too close for an H-bonded
     water, but about where the H of a donor to ND1 would sit.
 - A partial HD1 (0.58 in gb3) would fit a minority of His64 with an NH4+ on ND1 instead of an H.
-- **MD test of NH4+ at HOH51 (interim, itr 0-125)** [measured]: NH4+ replaced HOH51 in all 4 copies.
-  - With HIE64 (`DE_n`) NH4+ holds 2.8-3.0 Å from ND1 and 2.7-2.9 Å from Tyr42 O. Over itr 100-125 it is within
-    3.3 Å of ND1 in 80 % and 72 % of iterations in copies 1 and 3. Copy 2 left at itr ~30 and copy 4 at ~75 (4 %
-    and 8 %).
+- **MD test of NH4+ at HOH51 (itr 0-199)** [measured]: NH4+ replaced HOH51 in all 4 copies.
+  - With HIE64 (`DE_n`) NH4+ holds 2.8-3.0 Å from ND1 and 2.7-2.9 Å from Tyr42 O. Over itr 101-199 it is within
+    3.3 Å of ND1 in 92 %, 63 % and 27 % of iterations in copies 1, 3 and 4 (copy 4 hovers at about 4 Å). Copy 2
+    left at itr ~30 and stays 14 Å away.
   - With HID64 (`DD_n`) NH4+ starts already pushed to 4.0 Å from ND1 after equilibration, keeps Tyr42 O briefly, and
     is 5-7 Å away by itr 20. A water takes the ND1 site at about 2.9 Å.
   - So an NH4+ at this site requires an unprotonated ND1 [measured, in MD]. The X-ray "HD1" peak would then be the
     NH4+ H, about 2.0 Å from ND1, not 0.86 Å [inferred].
-  - Cost: `DE_n` and `DD_n` score 10-25 higher whole-cell than `DE`/`DD` in the same window. Of that, the His64
-    C-terminal O and amide N (OXT) add 0.2-0.4 per copy and the NH4+ restraint 0.38. The rest is spread over nearby
-    waters. NH4+ on this site in MD fits the density no better than water.
+  - Cost over itr 101-199: `DE_n` 147 whole-cell vs `DE` 127; `DD_n` 151 vs `DD` 143-147. In `DE_n` the His64
+    C-terminal O and amide N (OXT) carry 0.22 / 0.38 per copy vs 0.00 / 0.19 in `DE`; pipeline R 33.77 vs 33.07 %.
+    NH4+ on this site in MD fits the density worse than water.
 - Chloride at full occupancy on these sites is unlikely. Cl⁻ has nearly twice water's electrons, and HOH51/HOH58 rank
   only 17th and 21st of 121 waters by density. Partial chloride is not excluded.
 
@@ -147,11 +153,11 @@ when ND1 carries no H (HIE64); with HID64 it is pushed away at once. So the MD's
 - Pipeline R in MD moves about 0.6 points with His54's charge, but that is confounded by the counter-acetates.
 - Neither decides the tautomers; the difference density and the restraints do.
 
-## New MD tests: interim results (itr 101-121; runs launched 2026-11-27 18:50, at itr ~123 of 200)
+## New MD tests: final results (itr 101-199; runs launched 2026-11-27 18:50, finished 2026-11-28)
 
-All runs use the same settings as above; run directories are `1aho_hurry_test/ff19_opc_<name>`. These are 21
-iterations against 99 in the main window; differences under about 0.15 per copy, or about 10 whole-cell, are noise.
-Full scoring over itr 101-199 follows when they reach itr 200.
+All runs use the same settings as above; run directories are `1aho_hurry_test/ff19_opc_<name>`. Scored over itr
+101-199 like the 16 earlier runs (`amide/worst_restraints_final13_101-199.txt`). Replicates scatter by about 0.2 per
+copy at His64 NE2 (`DD` 0.52, `DD_r2` 0.30) and by up to 11 whole-cell; pipeline R by about 0.1 point.
 
 The runs:
 - **Replicate:** `s68_DD_r2`, a second run of the best-guess arm.
@@ -165,32 +171,82 @@ The runs:
 - **Salt series** (`amide/setup_salt_series.sh`) on `DD` and `DE`: `s017_*` 0.17 M (2 NH4 / 10 ACY), `s034_*` 0.34 M
   (5 / 13), `s136_*` 1.36 M (23 / 31), beside the 0.68 M runs (11 / 19).
 
-**Same salt vs acetate-countered** (energy per copy; whole cell per iteration; `DD` and `DE` as run / replicate):
+**Same salt vs acetate-countered** (energy per copy; whole cell per iteration; pipeline R to data in %):
 
-| | `DD` | `DE` | `QD_u` | `MD` | `MD_u` | `PD` | `PD_u` | `PE` | `PE_u` |
+| | `DD` / `DD_r2` | `DE` | `QD_u` | `MD` | `MD_u` | `PD` | `PD_u` | `PE` | `PE_u` |
 |---|---|---|---|---|---|---|---|---|---|
-| His54 NE2 | 0.00 / 0.06 | 0.00 / 0.11 | 0.09 | 0.18 | 0.15 | 0.44 | 0.16 | 0.23 | 0.30 |
-| His64 NE2 | 0.53 / 0.19 | 0.16 / 0.21 | 0.31 | 0.44 | 0.38 | 0.68 | 0.74 | 0.26 | 0.38 |
-| whole cell | 145 / 141 | 131 / 127 | 121 | 143 | 136 | 154 | 155 | 132 | 120 |
+| His54 in 4 copies | 0 HIP | 0 | 1 | 2 | 2 | 4 | 4 | 4 | 4 |
+| His54 NE2 | 0.03 / 0.02 | 0.04 | 0.12 | 0.20 | 0.19 | 0.46 | 0.27 | 0.33 | 0.25 |
+| His64 NE2 | 0.52 / 0.30 | 0.19 | 0.42 | 0.45 | 0.41 | 0.51 | 0.62 | 0.25 | 0.31 |
+| whole cell | 143 / 147 | 127 | 134 | 146 | 136 | 135 | 141 | 136 | 126 |
+| R % | 33.30 / 33.22 | 33.07 | 33.50 | 33.50 | 33.30 | 33.99 | 33.79 | 33.74 | 33.69 |
 
-- His54 NE2 strain still rises with the number of charged His54 without the extra acetates: neutral, then 1 of 4
-  (`QD_u`), then 2 of 4, then all. The step is smaller: `PD_u` 0.16 vs `PD` 0.44, so part of `PD`'s strain may come
-  from the acetates.
-- `QD_u` (one His⁺54 in four, HID64) is among the lowest whole-cell so far, level with `PE_u` and within noise of
-  `DE`. A minority His⁺54 costs nothing measurable, consistent with "mostly HID".
+- His54 NE2 strain rises with the number of charged His54 without any extra acetate: 0.02-0.04 neutral, 0.12 with
+  1 of 4, 0.19 with 2 of 4, 0.25-0.27 with all 4. The acetates add to it (`PD` 0.46 vs `PD_u` 0.27) but most of it is
+  the charge [measured].
+- Pipeline R keeps the charge ordering without the acetate confound: same salt, neutral 33.07-33.30 %, all-HIP
+  33.69-33.79 % [measured].
+- A minority His⁺54 (`QD_u`) costs little: His54 NE2 0.12, whole cell 134, between `DE` and `DD`. Consistent with
+  "mostly HID".
+- Whole-cell totals do not rank the arms: the spread is within replicate scatter except `DE`/`PE_u` (126-127) against
+  `DD_r2`/`MD` (146-147).
 
-**Salt series** (whole cell; His64 NE2 per copy):
+**NH4+ at HOH51** (`amide/nh4_site_final_{DE,DD}_n.txt`): fraction of itr 101-199 with NH4+ N within 3.3 Å of His64 ND1,
+per copy:
+
+| | copy 1 | copy 2 | copy 3 | copy 4 | whole cell | R % | His64 O / OXT |
+|---|---|---|---|---|---|---|---|
+| `DE_n` (HIE64) | 0.92 (mean 3.0 Å) | 0.00 (14 Å, left at itr ~30) | 0.63 (3.4 Å) | 0.27 (4.0 Å) | 147 vs `DE` 127 | 33.77 vs 33.07 | 0.22 / 0.38 vs 0.00 / 0.19 |
+| `DD_n` (HID64) | 0.00 (12 Å) | 0.00 (8 Å) | 0.00 (14 Å) | 0.00 (11 Å) | 151 vs `DD` 143-147 | 34.10 vs 33.22-33.30 | 0.11 / 0.27 vs 0.02 / 0.18-0.28 |
+
+- With HIE64 the NH4+ holds the site in 2-3 copies of 4 for 50 ns; with HID64 it never does [measured].
+- But in MD the NH4+ fits the density worse than the water it replaced: +20 whole-cell, +0.7 point R, and strain at
+  the His64 C-terminal O and amide N [measured]. The MD gives no positive support for NH4+ there; it says only that if
+  an NH4+ is there, ND1 has no H.
+
+**Salt series** (whole cell; His64 NE2 / His54 NE2 per copy; R %):
 
 | salt | `DD` | `DE` |
 |---|---|---|
-| 0.17 M | 134; 0.36 | 124; 0.16 |
-| 0.34 M | 122; 0.39 | 131; 0.20 |
-| 0.68 M | 145 / 141; 0.53 / 0.19 | 131 / 127; 0.16 / 0.21 |
-| 1.36 M | 141; 0.38 | 147; 0.23 |
+| 0.17 M | 141; 0.43 / 0.00; 32.90 | 124; 0.26 / 0.04; 32.71 |
+| 0.34 M | 132; 0.43 / 0.00; 32.84 | 133; 0.19 / 0.06; 33.06 |
+| 0.68 M | 143 / 147; 0.52 / 0.30; 0.03 / 0.02; 33.30 / 33.22 | 127; 0.19 / 0.04; 33.07 |
+| 1.36 M | 142; 0.43 / 0.15; 33.96 | 135; 0.21 / 0.12; 33.76 |
 
-- HIE64 gives the lower His64 NE2 strain at every salt concentration.
-- At 1.36 M His54 NE2 is strained even when neutral (0.18 `DD`, 0.32 `DE`; ≤ 0.11 at the other salts).
-- No whole-cell trend with salt yet. Lys2 NZ stays at 0.23-0.34 throughout.
+- HIE64 gives the lower His64 NE2 strain at every salt concentration (0.19-0.26 vs 0.30-0.52) [measured].
+- 1.36 M is too much salt: R 0.5-0.9 point worse than every lower concentration, and His54 NE2 strained even when
+  neutral (0.12-0.15) [measured].
+- 0.17-0.34 M fit about as well as 0.68 M or slightly better (R 32.71-33.06 % vs 33.07-33.30 %); the difference is
+  near replicate scatter. Lys2 NZ stays at 0.23-0.34 throughout.
+
+## His64 strain follows the Cys12/Cys63 disulfide conformer (2026-11-28)
+
+Every MD build grafts the deposit's alt-B Cys12/Cys63 (relaxed disulfide) into copies 3+4; copies 1+2 keep alt A.
+Split by copy (`amide/his64_copy.py`, `amide/his64_copy_101-198.txt`, itr 101-198), His64 NE2 strain is higher in the
+alt-B copies in all 29 runs [measured]:
+
+| His64 in the run | alt-A copies (1+2) | alt-B copies (3+4) | Cys63 CB, A / B |
+|---|---|---|---|
+| HIE64 (13 runs) | 0.00-0.18 (median about 0.04) | 0.29-0.61 (about 0.35) | 0.00 / 0.01-0.49 |
+| HID64 (16 runs) | 0.13-0.55 (about 0.3) | 0.34-0.73 (about 0.65) | 0.00 / 0.04-0.54 |
+
+- HIE64 lowers His64 strain by about 0.3 per copy in both conformers. With alt A and HIE64 the His64 ring is nearly
+  free of strain; this is the cleanest MD tautomer signal, and it is not caused by the altloc.
+- The alt-B copies carry about 0.3 extra at His64 whatever the tautomer, plus strain at Cys63 CB (zero in alt A). The
+  alt-B disulfide and the His64 C-terminus next to it do not both fit their density in MD [measured]. Something in the
+  real alt-B molecules (a His64 position or protonation that goes with alt B, not in the model) is unaccounted for
+  [inferred].
+- Caveat: alt B and copy index are confounded here (always copies 3+4). The swapped-graft runs below separate them.
+
+New runs (launched 2026-11-28 20:14, b5sd1, 200 itr; `amide/setup_s68_mix64.sh`):
+- `s68_DX`: HID54; His64 HIE in alt-A copies, HID in alt-B copies.
+- `s68_DY`: HID54; His64 HID in alt-A copies, HIE in alt-B copies.
+- `s68_DDsw`, `s68_DEsw`: `DD` and `DE` with the alt-B graft in copies 1+2 instead of 3+4.
+- `s68_DDb13`, `s68_DEb13` (launched 20:23): alt B in copies 1+3, alt A in 2+4, breaking both the copy index and the
+  copy pairing.
+- Per-atom B continuations `s68_DD_pB`, `s68_DE_pB` (`amide/launch_Bcont.sh`): forked at itr 200, B per atom from
+  5.00, multiplicative steps up to 2x, floor 0, no smoothing, releases still on, to itr 300. Question: does letting
+  an atom's B drop stop its weight running to the cap (disulfide SG release seeds)?
 
 ## Difference-density analyses not yet done (refinement side)
 
@@ -226,7 +282,9 @@ The MD Fo-Fc maps are too noisy for H, so these need the refinement models.
     `setup_salt_series.sh`.
 - **MD measures** (in `/scratch/jamesh/projects/amber/amide/`, mirrored in bespoke_amber_restraints
   `bulk_solvent_bench/amide/`):
-  - `worst_restraints.py`; tables `worst_restraints_s68_16arms_101-199.txt`, `worst_restraints_interim_101-121.txt`;
-  - `nh4_site.py` (NH4+ and water distances to His64 ND1 / Tyr42 O per iteration); table `nh4_site_s68_n.txt`;
+  - `worst_restraints.py`; tables `worst_restraints_s68_16arms_101-199.txt`, `worst_restraints_final13_101-199.txt`
+    (`worst_restraints_interim_101-121.txt` superseded);
+  - `nh4_site.py` (NH4+ and water distances to His64 ND1 / Tyr42 O per iteration); tables
+    `nh4_site_final_DE_n.txt`, `nh4_site_final_DD_n.txt` (itr 101-199), `nh4_site_s68_n.txt` (interim);
   - `his_chi_nc.py`, `his_neighbours_md.py`, `release_stats.py`, `his_fofc.py`.
 - **Joint doc:** `MD_BULK_SOLVENT_JOINT.md` has the run-by-run detail.

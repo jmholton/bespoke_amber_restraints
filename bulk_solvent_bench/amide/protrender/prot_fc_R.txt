@@ -1,0 +1,28 @@
+check: full re-render vs pipeline avg_N.mtz, worst vector |dF|/|F| over itr 100-199: 0.00e+00
+
+mean |F| share: protein 0.976  solvent 0.309 (of sum|F_full|, itr 100-199 mean)
+
+          Q3vsQ4 R   odd/even R     vec dQ vec odd/ev   adjacent k-blocks k1 k2 k4 k8 k16 k25
+full        0.0706       0.0209     0.1038     0.0307   0.1462  0.1233  0.1104  0.0950  0.0849  0.0770
+prot        0.0533       0.0140     0.0762     0.0200   0.0955  0.0854  0.0820  0.0715  0.0640  0.0572
+solv        0.1567       0.0503     0.0720     0.0228   0.3107  0.2626  0.2279  0.1984  0.1803  0.1668
+  (vec = sum|X(Q4)-X(Q3)| / sum|F_full|: each component's share of the change in the total)
+
+by resolution, Q3 vs Q4:  amplitude R of component | vector share of total change
+   30.5-3.0 A  full 0.0630|0.0869   prot 0.0469|0.0664   solv 0.1126|0.0739
+    3.0-1.5 A  full 0.0727|0.1072   prot 0.0501|0.0697   solv 0.1652|0.0809
+    1.5-1.2 A  full 0.0730|0.1103   prot 0.0588|0.0867   solv 0.1967|0.0672
+    1.2-0.9 A  full 0.0715|0.1077   prot 0.0646|0.0960   solv 0.2105|0.0492
+
+25-itr blocks, R vs lag (12.5 ns per block):
+  full  lag 1: 0.0770  lag 2: 0.0884  lag 3: 0.1048
+  prot  lag 1: 0.0572  lag 2: 0.0665  lag 3: 0.0810
+  solv  lag 1: 0.1668  lag 2: 0.1925  lag 3: 0.2196
+
+adjacent 25-itr blocks (12.5 ns each); median protein weight falls 0.038 -> 0.020 over itr 100-150, flat 0.018-0.020 after:
+           100-124 vs 125-149     125-149 vs 150-174     150-174 vs 175-199
+full                   0.0836                 0.0739                 0.0734
+prot                   0.0640                 0.0534                 0.0542
+solv                   0.1773                 0.1650                 0.1582
+  full noise floor for 25-itr sets (odd vs even itr within 150-199): 0.0290
+  prot noise floor for 25-itr sets (odd vs even itr within 150-199): 0.0188
