@@ -277,10 +277,52 @@ His64 NE2 restraint energy per copy, averaged over each run's copies in that dis
 - R against Fobs (`amide/refmaps/fobs_R.py`, ensemble of itr 175-199, R-work / R-free as fractions): `DE` 0.244 /
   0.235, `DX` 0.241 / 0.234, `DY` 0.243 / 0.236, the sw/b13 runs 0.243-0.246 / 0.238-0.242, `DD` 0.249 / 0.248. Spread
   between same-chemistry runs about 0.008 in R-free.
-- Next (launched 2026-11-29 17:51, `amide/setup_s68_mix64.sh`): `s68_LS1`-`LS4` put both tautomers in both
-  conformers within one pose, one copy per (conformer, tautomer) state, as a Latin square so each copy index takes
-  each state once across the four runs (user: "Would surprise me if both Cys12 altlocs had exactly the same
-  protonation over the whole pose").
+
+## Both tautomers in one pose, and His+64 (2026-11-30)
+
+**Latin square** (`s68_LS1`-`LS4`, `amide/setup_s68_mix64.sh`, launched 2026-11-29 17:51; user: "Would surprise me if
+both Cys12 altlocs had exactly the same protonation over the whole pose"). Every pose carries all four (disulfide
+conformer, His64 tautomer) states, one per copy, and each copy index takes each state once across the four runs.
+His64 NE2 energy per state, itr 101-199 (`amide/his64_copy_LS_hip_101-199.txt`) [measured]:
+
+| state | LS1 | LS2 | LS3 | LS4 | mean | homogeneous run (`DE` / `DD`) |
+|---|---|---|---|---|---|---|
+| alt A, HIE64 | 0.00 | 0.04 | 0.03 | 0.00 | **0.02** | 0.02 |
+| alt A, HID64 | 0.19 | 0.19 | 0.17 | 0.19 | 0.18 | 0.36 |
+| alt B, HIE64 | 0.16 | 0.39 | 0.46 | 0.09 | **0.28** | 0.35 |
+| alt B, HID64 | 0.64 | 0.34 | 0.82 | 0.62 | 0.60 | 0.69 |
+
+- The two effects add: alt B costs about +0.26 (HIE) to +0.42 (HID), HID about +0.17 (alt A) to +0.33 (alt B),
+  independent of copy index and of what the other copies carry. HIE64 is the better tautomer in each conformer even
+  when the pose holds both [measured].
+- Mixing does not lower the whole-run cost: challenge (itr 175-199) LS 134-148 vs `DE` 118 and `DD` 144; ensemble
+  R against Fobs, R-free 0.233-0.240 vs `DE` 0.235 and `DD` 0.248 (fractions).
+
+**His+64** (`amide/setup_s68_hip64.sh`; same salt, charge to the PME background; C-terminal amide CHIP stub, +1):
+`DZ_u` HIE in alt A / His+ in alt B (to itr 199), `DP_u` His+ everywhere and `DZr_u` His+ in alt A / HIE in alt B (to
+itr 160 so far). His64 NE2, itr 101-157 (`amide/his64_copy_hip_101-157.txt`) [measured]:
+
+| state | `DE` | `DZ_u` | `DP_u` | `DZr_u` |
+|---|---|---|---|---|
+| alt A | HIE 0.01 | HIE 0.00 | His+ 0.13 | His+ 0.38 |
+| alt B | HIE 0.41 | His+ 0.49 | His+ 0.58 | HIE 0.36 |
+
+- His+ does not relieve the alt-B strain; it costs about as much as HID there. His+ in alt A costs 0.13-0.38 vs HIE
+  0.01 [measured].
+- Ensemble R-free vs Fobs, itr 133-157: `DE` 0.236, `DZ_u` 0.237, `DZr_u` 0.241, `DD` 0.244, `DP_u` 0.252.
+  Challenge: `DE` 129, `PE_u` 131, `PD_u` 132, `DZ_u` 134, `DZr_u` 137, `DP_u` 141, `DD` 141.
+- Cys12 SG strain stays in the alt-A copies (0.10-0.20) whatever His64 carries; alt-B SG is about 0.
+
+So in MD, HIE64 is best in every combination tried, and the alt-B extra strain (about 0.25-0.3 at His64) is not a
+protonation effect. X-ray still reads HID64 (HE2 absent). Every flipped-ring state puts an H (HE1) on the deposited
+NE2 direction too, so a ring flip cannot reconcile the two [inferred].
+
+**Next (launched 2026-11-30 from 13:54, `amide/setup_s68_his1130.sh`):**
+- `QE_u`, `ME_u`: His+54 in 1 or 2 of 4 copies (pH 6.8 partial charge) with HIE64. QD_u / MD_u did this with HID64.
+- `DD_n27`: HID64 with NH4+ on crystal water HOH27, 3.03 A from His64 NE2. An NH4+ there can donate to the
+  unprotonated NE2 of HID64, the X-ray state; `DE_n27` (HIE64, NH4+ facing NE2-H) is the control. The earlier
+  `DD_n`/`DE_n` placed NH4+ on the ND1 side.
+
 
 ## Difference-density analyses not yet done (refinement side)
 

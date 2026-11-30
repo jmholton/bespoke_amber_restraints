@@ -146,8 +146,10 @@ C and O template coordinates). Scripts: `amide/salt068_base.csh`, `setup_s68_bui
   Per-atom B is the only setting tried that lowers R against Fobs, but it does not calm the weights: challenge
   (sum of w d^2) 165 for freeze and 146 for `pB` against 122 for the control, and 25-30 releases per iteration
   against 17-23. `Bp5` holds the same R with about 750 total protein weight against 1200. Caveat: the per-atom B
-  update reads an Fo-Fc map that contains the free set; arm `DD_BfrZ` (freeze, free set removed from the reference)
-  tests whether the R-free gain survives.
+  update reads an Fo-Fc map that contains the free set. With the free set removed from the reference (so from both
+  the reference map and the Fo-Fc map), freeze still gives 0.218 / 0.219 (`DD_BfrZ`, itr 275-299) against 0.243 /
+  0.238 for the uniform-B arm on the same reference (`DD_rZ`): 0.020 of the 0.024 gain survives. `Bp5` at itr 275-299
+  0.223 / 0.222.
 - **Multiply mode is absorbing at B 0.** `Bfac_update_diffmap.com mod_mode=mult` sets new B = B x factor, and B is
   written to 2 decimals, so an atom that reaches 0.00 never rises again. With `Bfac_min=0` this traps atoms: in
   `DD_B0` 816 protein atoms sat at 0 by itr 235, about 170 of them no longer restrained, and part of the disulfide
@@ -162,7 +164,9 @@ C and O template coordinates). Scripts: `amide/salt068_base.csh`, `setup_s68_bui
   2Fo-Fmodel at alt48 phases (work set only) 0.243. Their lower pipeline R is only the easier reference. The two
   Fobs-based references hold that R with about 950 total protein weight against 1200, and the lowest challenge
   (115-124). `ref_orig_nofree.mtz` (`refmaps/make_nofree.py`) is the original reference with the 1767 test-set
-  reflections set missing, so neither the reference map nor the Fo-Fc map carries a free-set term (arm `DD_rZ`).
+  reflections set missing, so neither the reference map nor the Fo-Fc map carries a free-set term (checked: both
+  maps have zero amplitude at the test-set reflections). Arm `DD_rZ` scores as the control (R-free 0.238 vs 0.239),
+  with challenge 115 vs 122.
 - **The MD Fcalc is already collapsed to the ASU.** nc2mtz renders each frame with `gemmi sfcalc` in the crystal
   space group and primitive cell, so all copies and their solvent are symmetry-superposed and averaged (scaled by
   1/nsymops/frames) before any R is computed.

@@ -8,7 +8,8 @@ atoms = [('HIS', 64, 'NE2'), ('HIS', 64, 'CE1'), ('HIS', 64, 'OXT'), ('HIS', 64,
 # alt-B graft copies and His64 tautomer per copy (setup_s68_mix64.sh); runs not listed: graft in copies 3+4, tautomer
 # from the run name's second letter (s68_DE -> HIE64)
 GB = {'DDsw': (1, 2), 'DEsw': (1, 2), 'DDb13': (1, 3), 'DEb13': (1, 3), 'LS1': (3, 4), 'LS2': (2, 3), 'LS3': (1, 2), 'LS4': (1, 4)}
-P64 = {'DX': 'EEDD', 'DY': 'DDEE', 'LS1': 'EDED', 'LS2': 'DEDE', 'LS3': 'EDED', 'LS4': 'DEDE'}
+P64 = {'DX': 'EEDD', 'DY': 'DDEE', 'LS1': 'EDED', 'LS2': 'DEDE', 'LS3': 'EDED', 'LS4': 'DEDE',
+       'DP_u': 'PPPP', 'DZ_u': 'EEPP', 'DZr_u': 'PPEE'}   # P = HIP64 (setup_s68_hip64.sh)
 print('%-12s %-9s %s' % ('run', 'atom', '   copy1    copy2    copy3    copy4     A-mean B-mean'))
 for r in sys.argv[3:]:
     D = '%s/ff19_opc_%s' % (H, r); E = {}; n = 0
@@ -23,7 +24,7 @@ for r in sys.argv[3:]:
             except ValueError: continue
             name = p[3]; rn = p[4]; c = (res - 1) // 64; rr = (res - 1) % 64 + 1
             E[(rn, rr, name, c)] = E.get((rn, rr, name, c), 0) + float(p[0])
-    v6 = r.split('_')[-1].replace('s68', ''); gb = GB.get(v6, (3, 4)); p64 = P64.get(v6, (v6[1] if len(v6) > 1 else '?') * 4)
+    v6 = r.split('s68_')[-1]; gb = GB.get(v6, (3, 4)); p64 = P64.get(v6, (v6[1] if len(v6) > 1 else '?') * 4)
     st = ['%s%s' % ('B' if c + 1 in gb else 'A', p64[c]) for c in range(4)]
     print('%-12s %-9s %s' % (r, 'state', ' '.join('%8s' % x for x in st)))
     for a in atoms:
