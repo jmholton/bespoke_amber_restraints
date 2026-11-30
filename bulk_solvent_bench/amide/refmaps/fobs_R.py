@@ -2,7 +2,8 @@
 """R-work / R-free of MD Fcalc against Fobs, independent of the run's reference map (2026-11-29).  The pipeline R in
 fofc_Rplot.txt is R against reference.mtz (2mFo-DFc amplitudes), so it changes meaning when the reference changes.
 Fobs = F-obs-filtered of alt48_001.mtz (1aho, P212121, 0.965 A), free set = flag 0 (5.2%).
-Fcalc = FCavg/PHICavg of avg_N.mtz (whole MD cell: protein + solvent, no bulk-solvent model).
+Fcalc = FCavg/PHICavg of avg_N.mtz: every frame rendered by gemmi sfcalc in P212121 with the primitive cell, so the 4
+copies (protein + explicit solvent) are symmetry-superposed onto one ASU and averaged; no bulk-solvent model.
 Scale: k * exp(-(B11 h^2 a*^2 + B22 k^2 b*^2 + B33 l^2 c*^2)/4), fitted on the work set (log least squares, then k
 refined on sum Fo*Fc / sum Fc^2).  Reported as fractions.
   itr  = mean over single iterations (one 0.5 ns ensemble each)

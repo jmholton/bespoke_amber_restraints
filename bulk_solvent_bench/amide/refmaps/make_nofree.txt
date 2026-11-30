@@ -1,0 +1,1 @@
+ref_orig_nofree.mtz: 34656 reflections, 1767 free set missing (of 1767 flag-0 in /scratch/jamesh/projects/amber/ensemble_select/pca/refine/alt48/alt48_001.mtz)

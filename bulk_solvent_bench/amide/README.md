@@ -26,13 +26,14 @@ CCP4 installs) and are kept as the record of how each run was built, launched an
 | `his_fofc.py` | iteration-averaged Fo-Fc at the His ring atoms and ring-H sites, and the local ring Fo-Fc rms (ccp4-python) |
 | `gpu_nc2mtz_test.csh`, `cmp_render.py`, `avg_frames.py` | the gemmi vs GPU render comparison (`WEIGHTS_AND_B.md`, 2026-11-25) |
 | `worst_restraints_final13_101-199.txt`, `nh4_site_final_{DD,DE}_n.txt` | final scoring of the same-salt, NH4+ and salt-series runs (itr 101-199) |
-| `his64_copy.py` | His64 NE2/CE1/OXT/O and Cys12/Cys63 SG/CB restraint energy per copy (alt-A vs alt-B disulfide copies); output `his64_copy_101-198.txt` |
-| `setup_s68_mix64.sh` | His64 tautomer mixtures tied to the disulfide conformer (`DX`, `DY`) and graft swaps (`DDsw`, `DEsw`, `DDb13`, `DEb13`) |
+| `his64_copy.py` | His64 NE2/CE1/OXT/O and Cys12/Cys63 SG/CB restraint energy per copy, grouped by each run's alt-A / alt-B disulfide copies; outputs `his64_copy_101-198.txt`, `his64_copy_mix_101-199.txt` |
+| `setup_s68_mix64.sh` | His64 tautomer mixtures tied to the disulfide conformer (`DX`, `DY`) and graft swaps (`DDsw`, `DEsw`, `DDb13`, `DEb13`), and the Latin square `LS1`-`LS4` (each pose has all four conformer x tautomer states) |
 | `launch_Bcont.sh` | per-atom B continuations of s68_DD / s68_DE from itr 200 (`_pB`; `_pBg` with the GPU render) |
-| `launch_Bref.sh` | `Bfac_restrained` arms (`DD_Bfr`, `DD_B0`, `DD_Bp5`), alternative reference maps (`DD_rA`, `DD_rFo`, `DD_r2F`) and a control (`DD_c`), all from s68_DD itr 200 |
+| `launch_Bref.sh` | `Bfac_restrained` arms (`DD_Bfr`, `DD_B0`, `DD_Bp5`), alternative reference maps (`DD_rA`, `DD_rFo`, `DD_r2F`) a control (`DD_c`), and the free-set-removed reference (`DD_rZ`, `DD_BfrZ`), all from s68_DD itr 200 |
 | `refmaps/make_refs.py` | the alternative references from the alt48 (msander 48-copy, phenix) refinement: 2mFo-DFc, Fo at PHIc, unweighted 2Fo-Fc |
-| `refmaps/fobs_R.py` | R-work / R-free of a run's MD Fcalc (`avg_N.mtz`) against Fobs, per iteration and for the window's ensemble average |
-| `challenge/challenge_rank.py` | most-challenged runs (sum w d^2 per iteration) with Amber restraint energy, and the most-challenged atoms |
+| `refmaps/make_nofree.py` | the run reference with the test set (flag 0) set missing (`ref_orig_nofree.mtz`) |
+| `refmaps/fobs_R.py` | R-work / R-free of a run's MD Fcalc (`avg_N.mtz`) against Fobs, per iteration and for the window's ensemble average; outputs `fobsR_*.txt` |
+| `challenge/challenge_rank.py` | most-challenged runs (sum w d^2 per iteration) with Amber restraint energy, and the most-challenged atoms; outputs `rank_*.txt`, `atoms_*.txt` |
 | `challenge/charged_salt.py` | challenge on charged groups (Arg, Lys, Asp, Glu, N-terminus) vs salt |
 | `wsettle/` | do the weights settle: active count, churn and drift (`wsettle.py`), release cycles (`wcycle.py`, `wswitch.py`, `wshape.py`, `wref.py`, `weff.py`, `wlag.py`), releases late in runs (`rel_end.py`, `rel_pB.py`) |
 | `avg_window_R.sh`, `fc_R.py`, `avgwin/` | R of averaging windows and Fcalc-block R between quarters of a run (convergence) |

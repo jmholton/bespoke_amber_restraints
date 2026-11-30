@@ -248,6 +248,40 @@ New runs (launched 2026-11-28 20:14, b5sd1, 200 itr; `amide/setup_s68_mix64.sh`)
   5.00, multiplicative steps up to 2x, floor 0, no smoothing, releases still on, to itr 300. Question: does letting
   an atom's B drop stop its weight running to the cap (disulfide SG release seeds)?
 
+## Mixture and swapped-graft runs: final results (itr 101-199 and 175-199; 2026-11-29)
+
+His64 NE2 restraint energy per copy, averaged over each run's copies in that disulfide conformer
+(`amide/his64_copy.py`, now graft-aware; `amide/his64_copy_mix_101-199.txt`, itr 101-199) [measured]:
+
+| run | alt-B copies | His64 in A / B copies | NE2, A copies | NE2, B copies | Cys12 SG, A / B |
+|---|---|---|---|---|---|
+| `DE` | 3+4 | HIE / HIE | 0.02 | 0.35 | 0.18 / 0.01 |
+| `DEsw` | 1+2 | HIE / HIE | 0.05 | 0.36 | 0.21 / 0.00 |
+| `DEb13` | 1+3 | HIE / HIE | 0.05 | 0.52 | 0.15 / 0.00 |
+| `DD` | 3+4 | HID / HID | 0.36 | 0.69 | 0.14 / 0.03 |
+| `DDsw` | 1+2 | HID / HID | 0.57 | 0.52 | 0.13 / 0.00 |
+| `DDb13` | 1+3 | HID / HID | 0.18 | 0.52 | 0.19 / 0.01 |
+| `DX` | 3+4 | HIE / HID | 0.01 | 0.65 | 0.12 / 0.02 |
+| `DY` | 3+4 | HID / HIE | 0.30 | 0.28 | 0.16 / 0.01 |
+
+- The extra His64 strain follows the alt-B disulfide wherever it is grafted, not the copy index or copy pairing, in
+  7 of 8 runs; the exception is `DDsw` (HID64 everywhere), where alt-A copies are as strained (0.57 / 0.52). The
+  copies trade strain: alt-A copies strain Cys12 SG instead (0.12-0.21, against 0.00-0.03 in alt B) [measured].
+- HIE64 is better than HID64 in both conformers (A about 0.04 vs 0.2-0.6; B 0.35-0.52 vs 0.52-0.69). Tying HID64
+  to alt B (`DX`) is the worst His64 placement in the alt-B copies; `DY` is flat at about 0.3 in both. No tested
+  tautomer-per-conformer mixture beats HIE64 everywhere [measured]. The residual alt-B strain points at the alt-B
+  disulfide or its graft rather than at protonation [inferred].
+- Whole-run challenge (itr 175-199; `amide/challenge/rank_mixfinal.txt`): `DE` 118, `DDb13` 128, `DEsw` 131,
+  `DDsw` 134, `DX` 134, `DEb13` 139, `DD` 144, `DY` 148. Three HIE64-everywhere runs that differ only in where alt B
+  is grafted already span 118-139, so whole-run totals do not separate the arms.
+- R against Fobs (`amide/refmaps/fobs_R.py`, ensemble of itr 175-199, R-work / R-free as fractions): `DE` 0.244 /
+  0.235, `DX` 0.241 / 0.234, `DY` 0.243 / 0.236, the sw/b13 runs 0.243-0.246 / 0.238-0.242, `DD` 0.249 / 0.248. Spread
+  between same-chemistry runs about 0.008 in R-free.
+- Next (launched 2026-11-29 17:51, `amide/setup_s68_mix64.sh`): `s68_LS1`-`LS4` put both tautomers in both
+  conformers within one pose, one copy per (conformer, tautomer) state, as a Latin square so each copy index takes
+  each state once across the four runs (user: "Would surprise me if both Cys12 altlocs had exactly the same
+  protonation over the whole pose").
+
 ## Difference-density analyses not yet done (refinement side)
 
 The MD Fo-Fc maps are too noisy for H, so these need the refinement models.

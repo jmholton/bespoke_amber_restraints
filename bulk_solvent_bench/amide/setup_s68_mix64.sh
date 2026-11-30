@@ -9,14 +9,26 @@
 #   DEsw  DE with the graft swapped
 #   DDb13, DEb13  DD / DE with alt B in copies 1+3, alt A in 2+4 (breaks copy index and copy pairing; user: "try breaking
 #         that confound")
+#   LS1-LS4  each pose carries all four (Cys12/Cys63 conformer, His64 tautomer) states, one per copy, so both disulfide
+#         conformers have one HID64 and one HIE64 copy (2026-11-29; user: "we need more combinations of graft locations
+#         and His protonations. Would surprise me if both Cys12 altlocs had exactly the same protonation over the whole
+#         pose").  Latin square over copies (A/B conformer, E/D tautomer):
+#            copy1 copy2 copy3 copy4
+#         LS1  AE    AD    BE    BD
+#         LS2  AD    BE    BD    AE
+#         LS3  BE    BD    AE    AD
+#         LS4  BD    AE    AD    BE
+#         so each copy index takes each state once across the four arms.
 # Does the strain follow the disulfide conformer or the copy index?  Everything else as build_s68_DD (salt, ACY, stubs);
 # DD and DE share one amberme.pdb.  Then: launch_s68_controls.sh DX:build_s68_DX DY:build_s68_DY ...
 # usage: setup_s68_mix64.sh [arms]
 set -e
 H=/scratch/jamesh/projects/amber/1aho_hurry_test; s=$H/build_s68_DD
-declare -A P64=( [DX]="E E D D" [DY]="D D E E" [DDsw]="D D D D" [DEsw]="E E E E" [DDb13]="D D D D" [DEb13]="E E E E" )
+declare -A P64=( [DX]="E E D D" [DY]="D D E E" [DDsw]="D D D D" [DEsw]="E E E E" [DDb13]="D D D D" [DEb13]="E E E E" \
+           [LS1]="E D E D" [LS2]="D E D E" [LS3]="E D E D" [LS4]="D E D E" )
 # copies that get the alt-B Cys12/Cys63 graft (build_s68_DD has it in 3 4)
-declare -A GB=( [DX]="3 4" [DY]="3 4" [DDsw]="1 2" [DEsw]="1 2" [DDb13]="1 3" [DEb13]="1 3" )
+declare -A GB=( [DX]="3 4" [DY]="3 4" [DDsw]="1 2" [DEsw]="1 2" [DDb13]="1 3" [DEb13]="1 3" \
+           [LS1]="3 4" [LS2]="2 3" [LS3]="1 2" [LS4]="1 4" )
 for v in ${*:-DX DY DDsw DEsw DDb13 DEb13}; do
   d=$H/build_s68_$v
   [ -e $d/Prod.rst7 ] && { echo "$d already built"; continue; }
