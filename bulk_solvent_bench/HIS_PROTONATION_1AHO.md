@@ -322,6 +322,10 @@ NE2 direction too, so a ring flip cannot reconcile the two [inferred].
 - `DD_n27`: HID64 with NH4+ on crystal water HOH27, 3.03 A from His64 NE2. An NH4+ there can donate to the
   unprotonated NE2 of HID64, the X-ray state; `DE_n27` (HIE64, NH4+ facing NE2-H) is the control. The earlier
   `DD_n`/`DE_n` placed NH4+ on the ND1 side.
+- `DD_a58` (launched 16:20): HID64 with an acetate on crystal water HOH58, which sits 3.12 A from His64 ND1 and
+  3.04 A from Arg62 NH2. A carboxylate there can accept from ND1-H (the X-ray HID state) and pair with Arg62, whose
+  CZ is among the most-challenged atoms. One acetate O on the site, the rest oriented by a clash scan
+  (`amide/place_acy58.py`); the 4 acetates farthest from protein moved, salt unchanged, net 0.
 
 
 ## Difference-density analyses not yet done (refinement side)

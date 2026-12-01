@@ -30,6 +30,7 @@ CCP4 installs) and are kept as the record of how each run was built, launched an
 | `setup_s68_mix64.sh` | His64 tautomer mixtures tied to the disulfide conformer (`DX`, `DY`) and graft swaps (`DDsw`, `DEsw`, `DDb13`, `DEb13`), and the Latin square `LS1`-`LS4` (each pose has all four conformer x tautomer states) |
 | `setup_s68_hip64.sh` | His+64 arms (`DP_u`, `DZ_u`, `DZr_u`), with the CHIP C-terminal amide stub (+1) |
 | `setup_s68_his1130.sh` | partial His+54 with HIE64 (`QE_u`, `ME_u`) and NH4+ on the His64 NE2 side (`DD_n27`, `DE_n27`) |
+| `place_acy58.py` | acetate on crystal water HOH58 between His64 ND1 and Arg62 NH2 (arm `DD_a58`), orientation by clash scan |
 | `queue_hip64.sh` | starts launch_s68_controls.sh arms as slots free, holding this session's concurrent runs at <= 7 GPUs |
 | `launch_Bcont.sh` | per-atom B continuations of s68_DD / s68_DE from itr 200 (`_pB`; `_pBg` with the GPU render) |
 | `launch_Bref.sh` | `Bfac_restrained` arms (`DD_Bfr`, `DD_B0`, `DD_Bp5`), alternative reference maps (`DD_rA`, `DD_rFo`, `DD_r2F`) a control (`DD_c`), and the free-set-removed reference (`DD_rZ`, `DD_BfrZ`), all from s68_DD itr 200 |
