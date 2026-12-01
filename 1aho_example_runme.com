@@ -60,12 +60,23 @@ set jiggle_pick  = R
 # deposit expanded to the supercell (rough, and possibly missing atoms), so this is
 # only for exercising the downstream MD pipeline quickly, never for production.
 set hurry = 0
+# super_mult=a,b,c builds an a x b x c supercell (the starter kit's single-cell refme.mtz and
+# xtal_properties.sourceme are then not used); stop_after=N ends the run after Section N (e.g. 9 to build the
+# supercell model and reference points, then set up amber1 another way: 1aho_supercell_example_runme.com)
+set stop_after = 99
+set cli_super_mult = ""
 foreach a ( $* )
   if ("$a" == "hurry") set hurry = 1
+  if ("$a" =~ super_mult=*) set cli_super_mult = `echo $a | awk -F "=" '{print $2}'`
+  if ("$a" =~ stop_after=*) set stop_after = `echo $a | awk -F "=" '{print int($2)}'`
   if ("$a" =~ jiggle_seeds=*) set jiggle_seeds = `echo $a | awk -F "=" '{print int($2)}'`
   if ("$a" =~ jiggle_pick=*)  set jiggle_pick  = `echo $a | awk -F "=" '{print $2}'`
 end
 if ( $hurry ) echo "=== HURRY MODE ON: skipping buildout / converge_refmac / garr / supercell refine ==="
+if ( "$cli_super_mult" != "" ) then
+  set super_mult = $cli_super_mult
+  echo "=== super_mult = $super_mult ==="
+endif
 
 set pwd  = `pwd`
 set pdir = ${pwd}/bespoke_amber_restraints
@@ -134,7 +145,10 @@ set debug = 1
 # find them (per D. Case: the code should look in $skit for the deposit
 # pdb/mtz/fasta, not only the current directory).
 if (-d $skit) then
-  foreach f ( ${pdbid}.pdb ${pdbid}-sf.cif seq.fasta refme.mtz xtal_properties.sourceme )
+  set kitfiles = ( ${pdbid}.pdb ${pdbid}.mtz ${pdbid}-sf.cif seq.fasta refme.mtz xtal_properties.sourceme )
+  # the kit's refme.mtz and xtal_properties.sourceme are for super_mult=1,1,1: Section 2 makes its own for others
+  if ( "$super_mult" != "1,1,1" ) set kitfiles = ( ${pdbid}.pdb ${pdbid}.mtz ${pdbid}-sf.cif seq.fasta )
+  foreach f ( $kitfiles )
     if (! -e $f && -e ${skit}/$f) cp ${skit}/$f .
   end
 endif
@@ -175,6 +189,7 @@ set modulo = `awk 'NR>1{printf("%s",$1)}' seq.fasta | wc -c`
 echo "  modulo (residues per chain) = $modulo"
 
 sec1done:
+if ( $stop_after <= 1 ) goto stop_here
 
 # Use PDB deposit as starting ASU coordinates.  Must run even when Section 1 is
 # skipped (e.g. with a starter kit), so it lives after the sec1done: label.
@@ -319,6 +334,7 @@ egrep "^CRYST1" ${t}cell.pdb >! cell.pdb
 rm -f blank.pdb ${t}cell.pdb
 echo "  cell: $CELL   SG: $smallSG   reso: $reso"
 sec2done:
+if ( $stop_after <= 2 ) goto stop_here
 
 
 #==============================================================================
@@ -355,6 +371,14 @@ mkdir -p ligands
 # crystallisation salt (NH4, ACY) needs force-field files, built by the loop below.
 
 cd ligands
+
+# the starter kit caches the salt's force-field files (the ones the bespoke 1aho runs use, with the .cif that
+# Section 8's phenix needs): take them when present, so the builds below are skipped
+foreach lig ( $ligands $salt )
+  foreach ext ( cif mol2 pdb frcmod )
+    if (! -e ${lig}.${ext} && -e ${skit}/ligands/${lig}.${ext}) cp ${skit}/ligands/${lig}.${ext} .
+  end
+end
 
 # Known-good elbow for force-field generation.  Phenix 2.0+ elbow crashes or falls
 # through to antechamber, and antechamber's valence model cannot bond-perceive
@@ -559,6 +583,7 @@ end
 
 cd ..
 sec3done:
+if ( $stop_after <= 3 ) goto stop_here
 
 
 #==============================================================================
@@ -604,6 +629,7 @@ else
   endif
 endif
 sec4done:
+if ( $stop_after <= 4 ) goto stop_here
 
 
 #==============================================================================
@@ -661,6 +687,7 @@ endif
 
 cd ..
 sec5done:
+if ( $stop_after <= 5 ) goto stop_here
 
 
 #==============================================================================
@@ -769,6 +796,7 @@ echo "  ASU charge $charge0, cell charge $charge" | tee cell_charge.txt
 
 cd ..
 sec6done:
+if ( $stop_after <= 6 ) goto stop_here
 
 
 #==============================================================================
@@ -821,6 +849,7 @@ endif
 
 cd ..
 sec7done:
+if ( $stop_after <= 7 ) goto stop_here
 
 
 #==============================================================================
@@ -964,6 +993,7 @@ filter_pdb.awk -v skip=H,water centroids_in_density.pdb fulllength_super.pdb | g
 
 cd ..
 sec8done:
+if ( $stop_after <= 8 ) goto stop_here
 
 
 #==============================================================================
@@ -981,7 +1011,8 @@ cd super_refine1
 
 if ( $hurry ) then
   echo "  HURRY: skipping supercell refine — consolidating the expanded supercell to the model chain scheme"
-  # Do NOT use fulllength_noalt directly: it is one chain per symmetry copy, whereas the
+  # Do NOT use fulllength_noalt directly: it is one chain per symmetry copy (several
+  # whole copies per chain past 94 copies, see expand2supercell), whereas the
   # downstream amber model (amberme) is consolidated to the few chains that keep residue
   # numbers within PDB's 4 digits.  The reference points are built from thisone, so if
   # thisone keeps the per-copy scheme the restraints reference chain IDs that don't exist
@@ -1197,6 +1228,7 @@ ln -sf omegafix1_001.pdb thisone.pdb
 
 cd ..
 sec9done:
+if ( $stop_after <= 9 ) goto stop_here
 
 
 #==============================================================================
@@ -1392,6 +1424,7 @@ if (! -e ../template_dir) ln -sf amber1 ../template_dir
 
 cd ..
 sec10done:
+if ( $stop_after <= 10 ) goto stop_here
 
 # one starting pressure_scale (waters added or removed per bar of pressure) for every
 # optimize_weights stage below, worked out once from the cell: the waters' own dN/dP at
@@ -1570,6 +1603,7 @@ endif
 
 cd ..
 sec11done:
+if ( $stop_after <= 11 ) goto stop_here
 
 
 #==============================================================================
@@ -1672,6 +1706,7 @@ endif
 
 cd ..
 sec12done:
+if ( $stop_after <= 12 ) goto stop_here
 
 # Opt-stage workflow (each stage seeds from the previous stage's LAST iteration;
 # every stage runs in the background and a monitor stops it via ./exit on its own
@@ -1817,6 +1852,7 @@ endif
 
 cd ..
 sec13done:
+if ( $stop_after <= 13 ) goto stop_here
 
 
 #==============================================================================
@@ -1928,10 +1964,13 @@ endif
 
 cd ..
 sec14done:
+if ( $stop_after <= 14 ) goto stop_here
 
 # Reaching here means every requested section fell through without aborting.
 # Every error path above does "goto exit", which jumps PAST this marker, so a
 # failed run now ends with a non-zero status instead of a clean-looking exit 0.
+stop_here:
+if ( $stop_after < 14 ) echo "=== stopped after Section $stop_after (stop_after=$stop_after) ==="
 set allok
 exit:
 if( ! $?allok ) then

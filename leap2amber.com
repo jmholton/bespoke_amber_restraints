@@ -297,11 +297,17 @@ echo "found $test SSBONDs in $pdbfile"
 if("$test" == "0") then
     # do something clever?
     echo "looking for S-S bonds..."
+    # distang wants 4-digit residue numbers, so it gets the Cys SG atoms under made-up names (the residue's
+    # position in the file, 9999 to a chain), and S_names.txt turns its answers back into the model's own chain
+    # and residue numbers.  (convert_pdb renumbering used to do this, but its chain breaks fall in different
+    # places from the model's once a model has more than 9999 residues, e.g. a 384-copy 1aho supercell.)
     cat $pdbfile |\
-    convert_pdb.awk -v renumber=ordinal,w4,watS,chain,chainrestart -v fixEe=1 |\
-    awk '/^CRYST/{print} ! /^ATOM|^HETAT/{next}\
-     {Ee=substr($0,77,2);gsub(" ","",Ee)}\
-    Ee=="S"{print}' |\
+    awk -v names=${t}S_names.txt 'BEGIN{ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"}\
+     /^CRYST/{print} ! /^ATOM|^HETAT/{next}\
+     {id=substr($0,18,10)} id!=p{++ord;p=id}\
+     substr($0,13,4)==" SG "{c=substr(ABC,int((ord-1)/9999)+1,1);r=(ord-1)%9999+1;\
+       printf("%s%s%4d %s%10s S\n",substr($0,1,21),c,r,substr($0,28,39),"");\
+       print c,r,substr($0,22,1),substr($0,23,4)+0 > names}' |\
     cat >! ${t}S.pdb
 distang xyzin ${t}S.pdb << EOF >&! ${t}distang
 SYMM 1
@@ -311,16 +317,14 @@ DMIN 0.8
 END
 EOF
     awk '$3==$7 && $3=="SG"{print $4,$2,$8,$6}' ${t}distang |\
+    awk 'FILENAME==ARGV[1]{o[$1" "$2]=$3" "$4;next}\
+      ($1" "$2 in o) && ($3" "$4 in o){print o[$1" "$2],o[$3" "$4]}' ${t}S_names.txt - |\
     sort -u |\
     awk '! seen[$1,$2,$3,$4]{print;++seen[$1,$2,$3,$4];++seen[$3,$4,$1,$2]}' |\
     sort -k2g >! ${t}disulfides.txt
     set test = `cat ${t}disulfides.txt | wc -l`
     echo "found $test disulfides with distang" 
 endif
-
-cat ${t}disulfides.txt |\
-awk 'NF>=4{print "bond x."$2".SG","x."$4".SG"}' |\
-cat >! ${t}disulfides_tleap.in
 
 cat ${t}disulfides.txt |\
 awk 'NF>=2{print "CYX",$1 $2;print "CYX",$3 $4}' |\
@@ -413,6 +417,16 @@ awk '/^source/ && seen[$0]{next}\
   {++seen[$0]}' |\
 cat >! ${t}new.in
 mv ${t}new.in ${t}tleap.in
+
+# tleap's x.N is the Nth residue of the loaded unit: the residue's position in tleapme.pdb, which is
+# renumbered_orig.pdb with TER cards added.  Look each disulfide's residues up there by chain and number (the
+# residue number alone is only right for a single chain numbered from 1).
+awk 'FILENAME==ARGV[1]{if(! /^ATOM|^HETAT/)next; id=substr($0,18,10); if(id!=p){++ord;p=id};\
+       if(substr($0,18,3)~/^CY/){k=substr($0,22,1)" "(substr($0,23,4)+0); if(!(k in o))o[k]=ord}; next}\
+  NF>=4{a=$1" "($2+0);b=$3" "($4+0);\
+    if((a in o) && (b in o)){print "bond x."o[a]".SG","x."o[b]".SG"}\
+    else print "WARNING: disulfide",a,"-",b,"not found in the model" > "/dev/stderr"}' \
+  ${t}renumbered_orig.pdb ${t}disulfides.txt >! ${t}disulfides_tleap.in
 
 echo 'x = loadPdb "'${t}'tleapme.pdb"' >> ${t}tleap.in
 cat ${t}disulfides_tleap.in >> ${t}tleap.in

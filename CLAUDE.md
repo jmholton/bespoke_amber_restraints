@@ -28,6 +28,13 @@ and the restraint-class tests that follow from it.
   more than 46,340 atoms): VDWAALS is wrong and the printed pressure reads high by 2 dE / V, +290 to +385 bar for
   the 6c2r 2x2x2 builds, so barometer hydration under-fills them.  `split_ljtypes.com` splits crowded types into
   exact copies; leap2amber.com and optimize_weights_runme.com apply it.  See `PRESSURE.md`.
+- **Past 94 symmetry copies, one chain per copy breaks the supercell**: convert_pdb.awk's chain IDs run out of ASCII,
+  continue as 2-byte UTF-8 characters (shifting every later PDB column) and then repeat, so the noalt/combine steps
+  merged copies (a 4x4x6 1aho supercell, 384 copies, lost 3436 atoms).  expand2supercell_runme.com now packs whole
+  copies into chains A-Z,a-z above 94 copies; every copy keeps the same residue offsets modulo the copy length.
+  leap2amber.com's tleap `bond x.N.SG` lines now take N from residue order in the model (they used distang's
+  renumbering, wrong for multi-chain models past 9999 residues).  `1aho_supercell_example_runme.com` builds a
+  4x4x6 1aho supercell this way and runs it with a converged single-cell run's restraint weights held.
 
 ## Compiling the C Programs
 

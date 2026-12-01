@@ -283,9 +283,28 @@ endif
 # which exists on both the map-building pass and the map-applying pass (wrapped_asu
 # is only made on the map-building pass).
 set asures = `filter_pdb.awk -v only=protein,atoms ${t}monomer.pdb | awk '{r=substr($0,22,5)} r!=p{n++;p=r} END{print n+0}'`
+# One chain per copy only works up to 94 copies.  Past that, convert_pdb.awk's chain
+# alphabet runs out of ASCII and carries on with 2-byte UTF-8 characters (which shift
+# every PDB column after the chain ID) and then reuses IDs, so the noalt/combine steps
+# downstream silently merge copies (a 4x4x6 1aho supercell, 384 copies, lost 3436
+# atoms).  So above 94 copies, pack whole copies into chains: maxchain4resnum becomes
+# a multiple of the copy length, with as many copies per chain as it takes to stay
+# within the 52 letters A-Z,a-z.  Copy k of a chain then holds residues
+# (k-1)*asures+1 to k*asures, and every copy keeps the same residue offsets mod asures.
+set ncopies = `filter_pdb.awk -v only=protein,atoms ${t}pile.pdb | awk -v asures=$asures '{r=substr($0,22,5)} r!=p{n++;p=r} END{if(asures>0) print int(n/asures+0.5); else print 0}'`
+set chainres = `echo $ncopies $asures | awk '$1<=94{print $2;exit} {m=int(($1+51)/52); if(m*$2>9999) m=int(9999/$2); print m*$2}'`
+set nchains = `echo $ncopies $asures $chainres | awk '$3>0{m=int($3/$2); print int(($1+m-1)/m)}'`
+if( "$nchains" == "" ) set nchains = 0
+if( $nchains > 94 ) then
+  set BAD = "$ncopies copies of $asures residues need $nchains chains, more than the 94 single-character chain IDs PDB format allows"
+  goto exit
+endif
+if( $chainres != $asures ) then
+  echo "packing $ncopies copies into $nchains chains of $chainres residues ( `echo $chainres $asures | awk '{print $1/$2}'` copies each )"
+endif
 echo "reorganizing (per-copy protein residues = $asures) "
 reorganize_pdb_runme.com ${t}pile.pdb renumber=$renumber \
-  maxchain4resnum=$asures \
+  maxchain4resnum=$chainres \
   declash=$declash outfile=${t}reorg.pdb \
   wrap=$wrap phenix_bumpcheck=$phenix_bumpcheck debug=$debug |\
 tee ${t}reorg.log | grep -v ${t}
