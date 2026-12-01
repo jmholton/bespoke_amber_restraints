@@ -1,0 +1,11 @@
+# /scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_DD itr 100-199: 1120 restraints ever on, 439 on throughout, 681 switch on/off (4.0 switches each, median)
+# always-on: median weight 1.006; per-restraint sd of ln w over the window: median 0.070
+# lag curve (always-on): lag  median|ln ratio|  frac>1.3x
+     1  0.007  0.012
+     2  0.010  0.018
+     5  0.017  0.033
+    10  0.025  0.055
+    25  0.048  0.108
+    50  0.087  0.198
+# per step (always-on): unchanged 0.06  up 0.53  down 0.41; median step |ln| when moved 0.008
+# moves: up n=23131 median 0.006  down n=17900 median -0.012  (sum up 550.8, sum down -489.4)

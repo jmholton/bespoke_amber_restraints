@@ -1,0 +1,7 @@
+# /scratch/jamesh/projects/amber/1aho_hurry_test/longcalm itr 1000-1999
+always on  n  542  weight when on: median 5.157  10% 0.254  90%  10.000  share of total weight 0.844
+switching  n  567  weight when on: median 0.419  10% 0.114  90%  7.011  share of total weight 0.156
+per-itr events: switching restraints >1.3x 26072, on/off 4604;  always-on >1.3x 7299
+on  runs: n 2052  median 10 itr  25% 2  75% 46  max 811
+off runs: n 1985  median 7 itr  25% 3  75% 44  max 939
+fraction of time on (switchers): median 0.54

@@ -1,0 +1,4 @@
+run              itr          chal    prot  top10     Erst   worst atom (mean E)
+s68_DE_pB        275-299     153.3   102.7    13%    147.3   O HOH 15 1.38
+s68_DD_pB        275-299     145.7   116.9    14%    135.3   O HOH 2 1.44
+s68_DD_pBg       275-299     145.4    97.4    14%    141.7   O HOH 45 1.44

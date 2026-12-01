@@ -1,0 +1,87 @@
+Convergence tests on existing 1aho runs (2026-11-28). All runs: 0.5 ns MD per iteration (25 frames), avglast=1.
+Per-iteration R ("pipeline R") = R of that iteration's 0.5 ns map (fofc_Rplot.txt; reproduced exactly by avg_window_R.sh k=1).
+
+1) Quarter means of per-iteration R (all 95 finished runs: quarters.txt here)
+   s68 (16 arms), rc_*, b5*_2s2r: Q4-Q3 = -0.30..+0.31, mean ~+0.05; sd(per itr) 0.3-0.75; lag-1 autocorr 0.3-0.7,
+   integrated autocorrelation time 2-5 itr (1-2.5 ns); SE of Q4-Q3 0.1-0.3.  R reaches its plateau (20-itr mean within
+   0.2 of the itr 100-199 mean) by itr ~20-27 in every production arm except rc_bb_w (itr ~100).
+2) R of maps averaged over k consecutive iterations (avg_window_R.sh; k=2 = a 1 ns map):
+   s68_DD       Q3 k1 33.34  k2 32.66  k4 32.17  k8 31.76  k16 31.47  k25 31.27  k50 31.04
+   s68_DD       Q4 k1 33.27  k2 32.56  k4 32.04  k8 31.57  k16 31.27  k25 31.11  k50 30.93
+   s68_DE       Q3 k1 33.08  k2 32.38  k4 31.88  k8 31.49  k16 31.17  k25 31.01  k50 30.83
+   s68_DE       Q4 k1 33.04  k2 32.29  k4 31.74  k8 31.36  k16 31.07  k25 30.94  k50 30.73
+   s68_PD       Q3 k1 33.98  k2 33.26  k4 32.71  k8 32.27  k16 31.95  k25 31.75  k50 31.56
+   s68_PD       Q4 k1 34.00  k2 33.32  k4 32.81  k8 32.36  k16 32.12  k25 31.94  k50 31.75
+   s68_EE       Q3 k1 33.44  k2 32.76  k4 32.25  k8 31.84  k16 31.52  k25 31.44  k50 31.26
+   s68_EE       Q4 k1 33.21  k2 32.50  k4 31.95  k8 31.55  k16 31.27  k25 31.15  k50 31.02
+   rc_dw_w      Q3 k1 32.59  k2 31.92  k4 31.44  k8 31.08  k16 30.85  k25 30.76  k50 30.64
+   rc_dw_w      Q4 k1 32.75  k2 32.15  k4 31.72  k8 31.39  k16 31.15  k25 31.07  k50 30.95
+   b5sd1_2s2r   Q3 k1 32.87  k2 32.21  k4 31.70  k8 31.27  k16 31.04  k25 30.98  k50 30.85
+   b5sd1_2s2r   Q4 k1 33.19  k2 32.52  k4 32.07  k8 31.68  k16 31.40  k25 31.21  k50 31.07
+   longcalm itr 1000-1999: k1 30.54  k50 29.31  k100 29.23  k250 29.14  k500 29.11  k1000 29.03
+3) Consecutive fofc.map CC (the map that drives the weight update; runme_resume.log): 0.88 Q1, 0.89-0.90 Q2-Q4.
+4) Protein restraints changed per iteration (changes_vs_itr.txt): s68/rc arms 5% Q1 -> 8-9% Q3 -> 9-11% Q4 (rising);
+   b5sd1_2s2r ~1.5%; longcalm 0.5%.
+
+NOTE: all R in sections 1-2 are R to the real data, in PERCENT.
+
+5) R between Fcalc sets (fc_R.py; user: "R between Fcalc maps, not R to real data"), as FRACTIONS; table fc_R_all.txt.
+   R(A,B) = sum||A|-|B|| / sum(|A|+|B|)/2, no scaling, all reflections to 0.97 A; a block = phased mean of k iterations.
+   - third vs fourth quarter (itr 100-149 vs 150-199, 25 ns each): 0.048-0.082 (s68 arms 0.061-0.082, rc/b5 0.048-0.057)
+   - interleaved halves (odd vs even itr over the same 100 itr; drift cancels, sampling noise only): 0.019-0.022
+     = k1 R / sqrt(50) (e.g. DD 0.1462/7.07 = 0.0207 vs 0.0209): per-iteration sampling noise is independent between
+     0.5 ns iterations and falls as 1/sqrt(n).
+   - so the quarter-to-quarter difference is ~3x the sampling floor: the ensemble drifts.  Drift is the same at all
+     resolutions (30-3 A as 1.2-0.97 A).  R between 25-itr blocks grows with lag (DD 0.077, 0.088, 0.105 at lag 12.5,
+     25, 37.5 ns); longcalm (2000 itr): 0.054 at lag 12.5 ns rising steadily to 0.093 at 490 ns; its halves (500 itr
+     each) 0.041 vs interleaved 0.0048.
+   - a 1% quarter-to-quarter R would need both no drift and ~4x more sampling per quarter (noise floor 0.02 at 25 ns).
+
+6) Protein-only re-render of s68_DD itr 100-199 (protrender/: render.sh, prot_fc_R.py, prot_fc_R.txt, avg_shift.txt).
+   Full re-render reproduces every pipeline avg_N.mtz exactly (vector |dF|/|F| = 0).  Solvent = full - protein.
+   Third vs fourth quarter, R as FRACTION (odd/even noise floor in brackets):
+     full 0.071 (0.021)   protein alone 0.053 (0.014)   solvent alone 0.157 (0.050)
+   Share of the change in the total (sum|dX|/sum|F_full|): protein 0.076, solvent 0.072, total 0.104 (= quadrature
+   sum: protein and solvent changes independent).  Solvent dominates at d > 3 A, protein at d < 1.5 A.
+   Protein: no rigid-body motion of the copies (0.05-0.1 deg, 0.01 A); internal mean-position shift median 0.04 A
+   (noise 0.013), backbone rms 0.057 (noise 0.015).  A few surface side chains flip (Arg18 copy 4 5.1 A, Arg56 copy 1
+   4.6 A, Thr27, Glu24, Lys30...) but freezing the top 20 residue-copies removes only ~1/5 of the protein Fcalc
+   change (model-SF estimate): the protein drift is mostly diffuse.
+   Restraint weights still falling in Q3 (median protein weight 1.0 itr0, 0.15 itr25, 0.04 itr75-100, 0.020 itr150,
+   flat after); atoms whose weight changes >1.3x shift 0.045-0.051 A vs 0.031 A for stable weights (Spearman 0.31).
+   Adjacent 12.5 ns blocks: full 0.084 before the weight plateau -> 0.073 after (floor 0.029); protein 0.064 -> 0.054
+   (floor 0.019).  So weight release explains a little; most of the drift persists with flat weights.
+
+7. Do restraint weights settle?  (wsettle/wsettle.py; actual_restraints_N.pdb B column x pdbscale 0.01 = weight; protein only)
+   NOTE: the "median weight 0.038 -> 0.020" quoted in section 6 was over all restraint slots; it tracks restraints
+   switching OFF.  Among active restraints the median weight is ~1.0 and flat from itr ~70 in s68_DD.
+   s68_DD (b5sd1, 200 itr): active protein restraints 2000 -> 1169 (itr 25) -> 893 (75) -> 762 (150) -> 734 (199), still falling.
+     per itr 4-14 % change >1.3x; over 25 itr ~25 %; over 100 itr ~50 % (median |ln w ratio| 0.25-0.30), no flattening by 200.
+   longcalm (max_mult 2, Bfac_maxmod 5, 2000 itr = 1 us): settles slowly, never stops.
+     lag-100 median |ln w ratio|: 0.56 (itr 150) 0.23 (500) 0.11 (1000) 0.08 (1500) 0.06 (1950); >1.3x over 100 itr 72% -> 23%
+     per itr >1.3x: 7 % -> 3 %.  Active restraints keep RISING 448 (itr 100) -> 710 (1000) -> 885 (1999), 1-10 on/off per itr.
+     lag-100 change > lag-25 change throughout: random-walk drift, not stationary noise.
+   longconv (weight_power 1.1, scaledown 0.9): never settles; median weight swings 80-420, 20-70 % change >1.3x per itr.
+   ff99_spce: forced ramp to the 0.02 floor by itr ~150, frozen after (hole run, not a test).
+   Freeze switch: max_mult=1 adjust_itr=0 (adjust_itr is forced back to 1 if max_mult != 1); Badjust_itr=0 for B.
+
+8. Release cycles (wsettle/wcycle.py wswitch.py wshape.py wref.py weff.py wlag.py)
+   s68 runs (b5sd1) have release_itr = 1: EVERY iteration release_worst_restraints resets up to release_maxbad=10 worst
+   restraints + symmates + neighbours (release_radius 2.2,1.8,1.8,1.8 A) to release_weight 0.01 (< cutoff 0.1 -> off);
+   max_mult 2 doubles 0.01->0.02->0.04->0.08->0.16, so they come back after exactly 4 itr at 0.16.
+   s68_DD itr 100-199: 681 of 1120 protein restraints cycle (48 % of total weight); weight before release median 1.4;
+     off runs exactly 4 itr in 946 of ~1600; on runs median 7.  They carry 93 % of the >1.3x changes and all on/off;
+     always-on restraints: 1.2 % per itr >1.3x.  Releases bursty: 0-73 per itr (mean 21, sd 20, Poisson 4.6), no lag-1 corr.
+     Reference points do not move across a release (0.000 A): no ratchet.
+     Does NOT average out over blocks: duty-cycle-averaged weight R between adjacent 25-itr blocks 0.33 (odd/even 0.04),
+     rising with lag 0.46, 0.58, 0.66, 0.76 (1-5 blocks): which restraints get released keeps changing.
+     Protein-structure-factor lag curve (25-itr blocks) 0.077, 0.088, 0.105.
+   longcalm (release_itr = 100): 2 releases/itr, off runs not peaked; effective-weight R 0.08 adjacent, levels at ~0.25
+     after ~12 blocks (300 itr) at itr 1500-1999.  Always-on lag curve itr 1000-1999 rises steadily to lag 900 (0.35).
+   release_itr = 0 turns releases off.
+
+9. Releases at the end (wsettle/rel_end.py -> rel_end.txt; release_stats.py -> wsettle/relstats_*.txt)
+   All 18 s68/salt runs: ~20 (15-27) active protein restraints switched off per itr in every 25-itr window from itr 26
+   to 199; no decline.  release_stats: release fires in 15-22 of 24 itr at 176-199, 2.6-3.4 seeds and 47-71 atoms
+   reset per itr, same as itr 101-125.  Seeds: disulfide SG (Cys16, Cys22, Cys46, Cys48, some Cys12) at the weight
+   cap, His64 OXT, N Ser33 / N Gly61; each seed takes its symmates and 2.2/1.8 A neighbour shells with it.

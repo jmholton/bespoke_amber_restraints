@@ -1,0 +1,85 @@
+s68_DD       itr 100-199
+  adjacent blocks of k itr: k1 0.1462  k2 0.1233  k4 0.1104  k8 0.0950  k16 0.0849  k25 0.0770  k50 0.0706
+  halves (50 itr each): first vs second 0.0706   interleaved odd vs even 0.0209
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0630|0.0135  3.0-1.5A 0.0727|0.0212  1.5-1.2A 0.0730|0.0245  1.2-0.9A 0.0715|0.0252
+  25-itr blocks vs lag (in blocks): 1: 0.0770  2: 0.0884  3: 0.1048
+s68_DE       itr 100-199
+  adjacent blocks of k itr: k1 0.1472  k2 0.1214  k4 0.1067  k8 0.0931  k16 0.0795  k25 0.0743  k50 0.0623
+  halves (50 itr each): first vs second 0.0623   interleaved odd vs even 0.0203
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0614|0.0142  3.0-1.5A 0.0641|0.0206  1.5-1.2A 0.0602|0.0233  1.2-0.9A 0.0605|0.0239
+  25-itr blocks vs lag (in blocks): 1: 0.0743  2: 0.0831  3: 0.0865
+s68_DE_r2    itr 100-199
+  adjacent blocks of k itr: k1 0.1479  k2 0.1220  k4 0.1075  k8 0.0927  k16 0.0781  k25 0.0717  k50 0.0617
+  halves (50 itr each): first vs second 0.0617   interleaved odd vs even 0.0200
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0626|0.0136  3.0-1.5A 0.0626|0.0202  1.5-1.2A 0.0593|0.0233  1.2-0.9A 0.0605|0.0236
+  25-itr blocks vs lag (in blocks): 1: 0.0717  2: 0.0788  3: 0.0893
+s68_ED       itr 100-199
+  adjacent blocks of k itr: k1 0.1464  k2 0.1212  k4 0.1038  k8 0.0903  k16 0.0800  k25 0.0709  k50 0.0628
+  halves (50 itr each): first vs second 0.0628   interleaved odd vs even 0.0216
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0567|0.0147  3.0-1.5A 0.0645|0.0218  1.5-1.2A 0.0655|0.0246  1.2-0.9A 0.0623|0.0260
+  25-itr blocks vs lag (in blocks): 1: 0.0709  2: 0.0829  3: 0.0881
+s68_EE       itr 100-199
+  adjacent blocks of k itr: k1 0.1468  k2 0.1227  k4 0.1093  k8 0.0949  k16 0.0787  k25 0.0690  k50 0.0609
+  halves (50 itr each): first vs second 0.0609   interleaved odd vs even 0.0199
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0538|0.0139  3.0-1.5A 0.0619|0.0204  1.5-1.2A 0.0638|0.0225  1.2-0.9A 0.0637|0.0231
+  25-itr blocks vs lag (in blocks): 1: 0.0690  2: 0.0803  3: 0.0801
+s68_cEE      itr 100-199
+  adjacent blocks of k itr: k1 0.1496  k2 0.1275  k4 0.1158  k8 0.1003  k16 0.0855  k25 0.0795  k50 0.0736
+  halves (50 itr each): first vs second 0.0736   interleaved odd vs even 0.0209
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0702|0.0140  3.0-1.5A 0.0752|0.0211  1.5-1.2A 0.0739|0.0244  1.2-0.9A 0.0729|0.0248
+  25-itr blocks vs lag (in blocks): 1: 0.0795  2: 0.0971  3: 0.1012
+s68_MD       itr 100-199
+  adjacent blocks of k itr: k1 0.1467  k2 0.1229  k4 0.1101  k8 0.0971  k16 0.0825  k25 0.0723  k50 0.0651
+  halves (50 itr each): first vs second 0.0651   interleaved odd vs even 0.0210
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0556|0.0141  3.0-1.5A 0.0655|0.0212  1.5-1.2A 0.0682|0.0247  1.2-0.9A 0.0722|0.0251
+  25-itr blocks vs lag (in blocks): 1: 0.0723  2: 0.0861  3: 0.0863
+s68_ME       itr 100-199
+  adjacent blocks of k itr: k1 0.1472  k2 0.1228  k4 0.1082  k8 0.0919  k16 0.0801  k25 0.0726  k50 0.0625
+  halves (50 itr each): first vs second 0.0625   interleaved odd vs even 0.0203
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0542|0.0143  3.0-1.5A 0.0636|0.0205  1.5-1.2A 0.0658|0.0232  1.2-0.9A 0.0655|0.0239
+  25-itr blocks vs lag (in blocks): 1: 0.0726  2: 0.0846  3: 0.0847
+s68_PD       itr 100-199
+  adjacent blocks of k itr: k1 0.1489  k2 0.1257  k4 0.1123  k8 0.0987  k16 0.0896  k25 0.0829  k50 0.0823
+  halves (50 itr each): first vs second 0.0823   interleaved odd vs even 0.0200
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0850|0.0138  3.0-1.5A 0.0823|0.0204  1.5-1.2A 0.0798|0.0229  1.2-0.9A 0.0812|0.0236
+  25-itr blocks vs lag (in blocks): 1: 0.0829  2: 0.1012  3: 0.1031
+s68_PD_r2    itr 100-199
+  adjacent blocks of k itr: k1 0.1469  k2 0.1251  k4 0.1116  k8 0.0979  k16 0.0878  k25 0.0779  k50 0.0723
+  halves (50 itr each): first vs second 0.0723   interleaved odd vs even 0.0202
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0623|0.0138  3.0-1.5A 0.0737|0.0207  1.5-1.2A 0.0758|0.0231  1.2-0.9A 0.0767|0.0235
+  25-itr blocks vs lag (in blocks): 1: 0.0779  2: 0.0892  3: 0.0970
+s68_PE       itr 100-199
+  adjacent blocks of k itr: k1 0.1462  k2 0.1230  k4 0.1092  k8 0.0958  k16 0.0849  k25 0.0729  k50 0.0624
+  halves (50 itr each): first vs second 0.0624   interleaved odd vs even 0.0216
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0622|0.0143  3.0-1.5A 0.0638|0.0223  1.5-1.2A 0.0605|0.0245  1.2-0.9A 0.0606|0.0251
+  25-itr blocks vs lag (in blocks): 1: 0.0729  2: 0.0820  3: 0.0907
+rc_dw_w      itr 100-199
+  adjacent blocks of k itr: k1 0.1381  k2 0.1144  k4 0.0988  k8 0.0818  k16 0.0681  k25 0.0627  k50 0.0565
+  halves (50 itr each): first vs second 0.0565   interleaved odd vs even 0.0188
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0500|0.0132  3.0-1.5A 0.0573|0.0190  1.5-1.2A 0.0585|0.0215  1.2-0.9A 0.0600|0.0224
+  25-itr blocks vs lag (in blocks): 1: 0.0627  2: 0.0717  3: 0.0759
+rc_dw        itr 100-199
+  adjacent blocks of k itr: k1 0.1408  k2 0.1149  k4 0.0999  k8 0.0853  k16 0.0699  k25 0.0614  k50 0.0514
+  halves (50 itr each): first vs second 0.0514   interleaved odd vs even 0.0206
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0424|0.0137  3.0-1.5A 0.0517|0.0209  1.5-1.2A 0.0550|0.0238  1.2-0.9A 0.0583|0.0249
+  25-itr blocks vs lag (in blocks): 1: 0.0614  2: 0.0707  3: 0.0767
+rc_bb_w      itr 100-199
+  adjacent blocks of k itr: k1 0.1417  k2 0.1148  k4 0.0931  k8 0.0752  k16 0.0644  k25 0.0563  k50 0.0483
+  halves (50 itr each): first vs second 0.0483   interleaved odd vs even 0.0208
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0464|0.0152  3.0-1.5A 0.0499|0.0216  1.5-1.2A 0.0487|0.0231  1.2-0.9A 0.0457|0.0225
+  25-itr blocks vs lag (in blocks): 1: 0.0563  2: 0.0647  3: 0.0712
+b5sd1_2s2r   itr 100-199
+  adjacent blocks of k itr: k1 0.1429  k2 0.1181  k4 0.1052  k8 0.0894  k16 0.0780  k25 0.0645  k50 0.0548
+  halves (50 itr each): first vs second 0.0548   interleaved odd vs even 0.0203
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0468|0.0133  3.0-1.5A 0.0550|0.0202  1.5-1.2A 0.0591|0.0240  1.2-0.9A 0.0594|0.0252
+  25-itr blocks vs lag (in blocks): 1: 0.0645  2: 0.0724  3: 0.0803
+b5_2s2r      itr 100-199
+  adjacent blocks of k itr: k1 0.1645  k2 0.1407  k4 0.1306  k8 0.1159  k16 0.0903  k25 0.0748  k50 0.0538
+  halves (50 itr each): first vs second 0.0538   interleaved odd vs even 0.0223
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0459|0.0144  3.0-1.5A 0.0539|0.0222  1.5-1.2A 0.0572|0.0263  1.2-0.9A 0.0606|0.0288
+  25-itr blocks vs lag (in blocks): 1: 0.0748  2: 0.0750  3: 0.0815
+longcalm     itr 1000-1999
+  adjacent blocks of k itr: k1 0.1126  k2 0.0902  k4 0.0762  k8 0.0673  k16 0.0597  k25 0.0540  k500 0.0410
+  halves (500 itr each): first vs second 0.0410   interleaved odd vs even 0.0048
+  halves by resolution (first vs second | odd vs even): 30.5-3.0A 0.0418|0.0037  3.0-1.5A 0.0417|0.0050  1.5-1.2A 0.0401|0.0053  1.2-0.9A 0.0389|0.0052
+  25-itr blocks vs lag (in blocks): 1: 0.0540  2: 0.0613  3: 0.0654  4: 0.0669  5: 0.0695  6: 0.0707  7: 0.0718  8: 0.0710  9: 0.0724  10: 0.0735  11: 0.0739  12: 0.0743  13: 0.0749  14: 0.0757  15: 0.0760  16: 0.0758  17: 0.0763  18: 0.0778  19: 0.0780  20: 0.0775  21: 0.0790  22: 0.0795  23: 0.0788  24: 0.0789  25: 0.0801  26: 0.0812  27: 0.0816  28: 0.0807  29: 0.0821  30: 0.0831  31: 0.0836  32: 0.0814  33: 0.0823  34: 0.0842  35: 0.0868  36: 0.0876  37: 0.0914  38: 0.0929  39: 0.0927

@@ -1,0 +1,20 @@
+# /scratch/jamesh/projects/amber/1aho_hurry_test/longcalm itr 1000-1999: 1109 restraints ever on, 542 on throughout, 567 switch on/off (4.0 switches each, median)
+# always-on: median weight 5.157; per-restraint sd of ln w over the window: median 0.183
+# lag curve (always-on): lag  median|ln ratio|  frac>1.3x
+     1  0.001  0.013
+     2  0.003  0.015
+     5  0.007  0.032
+    10  0.011  0.051
+    25  0.019  0.087
+    50  0.031  0.123
+   100  0.053  0.174
+   200  0.096  0.243
+   300  0.134  0.313
+   400  0.164  0.373
+   500  0.198  0.435
+   700  0.266  0.502
+   900  0.353  0.554
+# per step (always-on): unchanged 0.32  up 0.39  down 0.29; median step |ln| when moved 0.008
+# moves: up n=213761 median 0.005  down n=155183 median -0.013  (sum up 5778.9, sum down -5542.3)
+# 100-itr window means (always-on): median |change| between successive windows: 0.077 0.068 0.063 0.048 0.037 0.044 0.044 0.041 0.041
+# halves of window: median |mean1 - mean2| 0.157  vs odd/even itr noise 0.001

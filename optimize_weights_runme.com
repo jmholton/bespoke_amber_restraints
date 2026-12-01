@@ -58,14 +58,36 @@ set render_B = 10
 set render_B_min = 0
 set render_B_adjust = 0.05
 # lowest B anywhere: the render, the overall B shift, the per-atom and B-field updates.  0: the MD ensemble already
-# supplies the motion, and gemmi and the GPU sfcalc both render B = 0 exactly (gemmi --test R 0.002% with every atom at 0)
+# supplies the motion.  The GPU sfcalc renders B = 0 exactly, and so do gemmi's structure factors (--to-mtz; gemmi
+# --test R 0.002% with every atom at 0), but the gemmi render sums gemmi's --write-map maps, which keep its
+# anti-aliasing blur: every atom + max(0, 7.43 - lowest B) A^2 at 0.965 A and rate 1.5 (2026-11-25)
 set Bfac_min = 0
 # for gemmi
 set render_rate = 1.5
+# structure-factor engine for the MD renders (DRAFT option, 2026-11-25):
+#  gemmi = nc2mtz_gemmi.com, gemmi sfcalc in parallel CPU jobs (the default; every run so far)
+#  gpu   = nc2mtz_gpu.com, sfcalc_gpu_collapse on one GPU: the same map without gemmi's blur (above), same absolute
+#          scale (tested on 25 1aho frames: equal to gemmi's blurred map to R 0.004% once that blur is applied).
+#          A SLURM site sets srungpu in compute_settings.sourceme (e.g. "srun --partition=gpu --gres=gpu:1").  Not
+#          with Bfac_map (no field save / selresn on the GPU path yet).  Choose it when a run starts: avglast averages
+#          avg_*.mtz across iterations, and maps from the two engines differ by the blur.  Faster only for large
+#          supercells; for 1aho (1x1x1) a render takes ~45 s either way, mostly the map sums.
+set render_engine = gemmi
 # file for storing all atomic B factors
 set Bfac_file = Bfac.pdb
 set Bfac_maxmod = 2
 set Bfac_modmode = add
+# B of RESTRAINED atoms: those whose weight in the updated restraint list is >= cutoff_weight (2026-11-29)
+#  adjust   = updated from the difference map like every other atom (default; every run so far)
+#  freeze   = keep the B they had before this iteration's update; only unrestrained atoms evolve
+#  lower    = B before the update x Bfac_restrained_lower, every iteration (floor Bfac_min)
+#  a number = set their B to it (e.g. 0; floor Bfac_min)
+# lower / number also act on iterations with no B update (Badjust_itr), so with B adjustment off the restrained atoms
+# still go to (or toward) their target while the weights keep responding to Fo-Fc.  Applied after thrubond_avg_B.
+# Hydrogens and extra points carry no restraints and count as unrestrained.  A released restraint is below the cutoff,
+# so that atom's B is free again until its weight climbs back.  Acts on Bfac.pdb (needs Bfac_file = Bfac.pdb).
+set Bfac_restrained = adjust
+set Bfac_restrained_lower = 0.8
 # B factors by LOCATION rather than by atom: a CCP4 map of B(x,y,z) that the
 # structure-factor step samples at each atom's position.
 #  refine = Bfac.map REPLACES Bfac.pdb as the refined B: seeded once from $Bfac_file
@@ -441,6 +463,23 @@ if ( $test == "" ) set test = 0
 if( "$Badjust_itr" == "0" && $test ) then
   echo "WARNING: setting Badjust_itr = 1 because Bfac_maxmod = $Bfac_maxmod ( $Bfac_modmode mode )"
   set Badjust_itr = 1
+endif
+set test = `echo "$Bfac_restrained" | awk '/^(adjust|freeze|lower)$/ || /^[0-9.]+$/{print 1;exit} {print 0}'`
+if( ! $test ) then
+  set BAD = "Bfac_restrained must be adjust, freeze, lower or a B value, not $Bfac_restrained"
+  goto exit
+endif
+if( "$Bfac_restrained" != "adjust" && "$Bfac_file" != "Bfac.pdb" ) then
+  set BAD = "Bfac_restrained=$Bfac_restrained needs Bfac_file=Bfac.pdb, not $Bfac_file"
+  goto exit
+endif
+if( "$render_engine" != "gemmi" && "$render_engine" != "gpu" ) then
+  set BAD = "render_engine must be gemmi or gpu, not $render_engine"
+  goto exit
+endif
+if( "$render_engine" == "gpu" && "$Bfac_map" != "" ) then
+  set BAD = "render_engine=gpu cannot do Bfac_map=${Bfac_map} yet: use render_engine=gemmi"
+  goto exit
 endif
 
 # start the ramps
@@ -1240,7 +1279,7 @@ if(-e "$trajectory" && $needtraj ) then
   endif
   set nc2mtz_extraopt = ""
   if( -e avg_${prev}.mtz ) set nc2mtz_extraopt = "domaps=0"
-  echo "nc2mtz gemmi $trajectory  ${render_reso}A $Bfac_file "
+  echo "nc2mtz $render_engine $trajectory  ${render_reso}A $Bfac_file "
   set nc2mtz_Bmap = ""
   if( "$Bfac_map" != "" ) set nc2mtz_Bmap = "Bfac_map=$Bfac_map Bfac_map_sigma=$Bfac_map_sigma Bfac_map_grid=$Bfac_map_grid Bfac_map_farB=$Bfac_map_farB Bfac_map_selresn=$Bfac_map_selresn"
   if( "$Bfac_map" == "refine" ) then
@@ -1256,14 +1295,14 @@ if(-e "$trajectory" && $needtraj ) then
       set nc2mtz_Bmap = "Bfac_map=auto Bfac_map_save=$cwd/Bfac.map Bfac_map_sigma=$Bfac_map_sigma Bfac_map_grid=$Bfac_map_grid Bfac_map_farB=$Bfac_map_farB Bfac_map_selresn=$Bfac_map_selresn"
     endif
   endif
-  nc2mtz_gemmi.com $smallSG super_mult=$super_mult $trajectory \
+  nc2mtz_${render_engine}.com $smallSG super_mult=$super_mult $trajectory \
     reso=$render_reso B=$render_B \
     Bfac_file=$Bfac_file minB=$minB maxB=$maxB $nc2mtz_Bmap \
     keeptraj=1 wrap=1 rate=$render_rate \
     addmtzs=1 \
     tempfile=${scratch}/nc2mtz_$$_ $nc2mtz_extraopt >>& $nc2log
   if($status) then
-    set BAD = "nc2mtz gemmi failed"
+    set BAD = "nc2mtz $render_engine failed"
     goto exit
   endif
   if("$nc2mtz_extraopt" == "") cp avg.mtz avg_${prev}.mtz
@@ -1560,6 +1599,29 @@ endif
 
 
 skipBadjust:
+
+# restrained atoms: freeze, lower or set their B (Bfac_restrained, above)
+if( "$Bfac_restrained" != "adjust" && -e Bfac.pdb && -e current_restraints.pdb ) then
+  # B before this iteration's update ($trigger: the update ran, premod_Bfac_${itr}.pdb holds the old B; else Bfac.pdb,
+  # read twice, so files are told apart by order, not name)
+  set Brold = Bfac.pdb
+  if( $trigger && -e premod_Bfac_${itr}.pdb ) set Brold = premod_Bfac_${itr}.pdb
+  awk -v pdbscale=$pdbscale -v cut=$cutoff_weight -v mode=$Bfac_restrained -v f=$Bfac_restrained_lower \
+      -v minB=$Bfac_min -v itr=$itr 'function lab(s){return substr(s,13,4) substr(s,18,9)}\
+    FNR==1{++fi} fi==1{if(/^ATOM|^HETAT/ && substr($0,61,6)*pdbscale >= cut) r[lab($0)]=1; next}\
+    fi==2{if(/^ATOM|^HETAT/) old[lab($0)]=substr($0,61,6)+0; next}\
+    /^ATOM|^HETAT/ && (lab($0) in r){b=substr($0,61,6)+0; o=(lab($0) in old)?old[lab($0)]:b;\
+      nb=(mode=="freeze")?o:((mode=="lower")?o*f:mode+0); if(nb<minB) nb=minB; if(nb>999.99) nb=999.99;\
+      ++n; sb+=b; snb+=nb; $0=sprintf("%s%6.2f%s",substr($0,1,60),nb,substr($0,67))} {print}\
+    END{printf("Bfac_restrained=%s: %d restrained atoms, mean B %.2f -> %.2f\n",mode,n,(n?sb/n:0),(n?snb/n:0)) > "/dev/stderr"}' \
+    current_restraints.pdb $Brold Bfac.pdb >! ${t}Brestr.pdb
+  if( $status || -z ${t}Brestr.pdb ) then
+    set BAD = "Bfac_restrained=$Bfac_restrained failed"
+    goto exit
+  endif
+  mv ${t}Brestr.pdb Bfac.pdb
+  if( $trigger ) cp Bfac.pdb Bfac_${itr}.pdb
+endif
 
 # re-generate this.pdb and refme.pdb with new B factors
 rst2pdb_runme.com ${laStage}.rst7 this.pdb >! rst2pdb.log
