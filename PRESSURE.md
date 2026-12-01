@@ -32,6 +32,34 @@ pmemd prints this `taup` as `**********` in the mdout header. The overflow check
 `optimize_weights_runme.com` count lines containing `*****`, so they now skip lines that mention `taup`. Without that
 change, every segment reads as blown up.
 
+## Large systems: pmemd's vdW-correction overflow
+
+In big supercells pmemd prints the wrong pressure, whatever `ntp` is used. The long-range (tail) vdW correction
+in `pme_force.F90` (`vdw_correction`) sums count_i x count_j x B_ij over pairs of LJ atom types, and multiplies the
+two atom counts as 32-bit integers. Once a pair with a nonzero B has count_i x count_j > 2^31 - 1 (one type with
+more than 46,340 atoms is enough), the product wraps around. The correction is a constant, so forces and
+trajectories are unaffected, but VDWAALS and EPtot are off by a constant dE, and the pressure by 2 dE / V (pmemd
+gives this term a virial of -2E per axis).
+
+- **Measured:** a 4x4x6 1aho supercell (653,568 atoms, 66,336 OPC oxygens) gives dE = +25,976 kcal/mol. Run from
+  the same frame with the same seed, it reads +601 bar against -68 bar with the types split: +669 bar, exactly
+  2 dE / V.
+- **6c2r 2x2x2 supercells:** the stored topologies would read high by +381 bar (6c2r_37C_2x opt24), +292 bar
+  (6c2r_full opt1) and +385 bar (6c2r_LIG opt11), and their padded topologies by more. The barometer-driven
+  hydration aims at that reading, so those cells were filled to a true pressure several hundred bar below the
+  target.
+- **Single 1aho cells** (about 700 waters) are far below the limit.
+- **Status upstream:** reported as AmberClassic issue #6, fixed in msander; still present in Amber22 and Amber 26
+  pmemd and sander.
+
+The fix is `split_ljtypes.com` (`split_ljtypes.py`). It divides a crowded type into exact copies by atom order,
+copying every A and B coefficient (off-diagonal and 10-12 entries included), so every atom pair interacts exactly
+as before; only the type count grows (31 to 34 for 6c2r). `leap2amber.com` splits the tleap topology before
+`padded.parm7` and `xtal.prmtop` are made from it, and strips by cpptraj V7.12.6 and ParmEd keep the copies apart
+(checked pair by pair on 6c2r_37C_2x opt24). `optimize_weights_runme.com` checks `padded.parm7` and `xtal.prmtop`
+when it starts, and splits topologies built before this fix (keeping the originals as `*.unsplit`).
+`split_ljtypes.com topology check` reports the error a topology would give.
+
 ## What `ntp=4` is
 
 The Amber22 manual (sander chapter) describes `ntp=4` as "md towards a targeted volume". Its stated uses:

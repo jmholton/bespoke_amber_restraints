@@ -759,6 +759,29 @@ if(-e padded.parm7) then
   endif
 endif
 
+# LJ atom types crowded enough to overflow pmemd's long-range vdW correction (32-bit count products: VDWAALS and the
+# pressure the barometer reads are wrong, +290 to +385 bar for the 6c2r 2x2x2 supercells)?  leap2amber.com splits
+# them for new builds; this fixes topologies built before that, once per start.  Nothing happens for small systems.
+foreach top ( padded.parm7 xtal.prmtop )
+  if(! -e $top) continue
+  split_ljtypes.com $top check >! split_ljtypes_check.log
+  set err = $status
+  if( $err == 1 ) then
+    cat split_ljtypes_check.log
+    cp -p $top ${top}.unsplit
+    split_ljtypes.com $top >>! split_ljtypes_check.log
+    if( $status ) then
+      cat split_ljtypes_check.log
+      set BAD = "split_ljtypes.com failed on $top"
+      goto exit
+    endif
+    tail -n 4 split_ljtypes_check.log
+  else if( $err ) then
+    echo "WARNING: could not check $top for the pmemd vdW-correction overflow:"
+    cat split_ljtypes_check.log
+  endif
+end
+
 if(! -e all_possible_refpoints.pdb) then
   echo "generating all_possible_refpoints.pdb with weight0 = $weight0"
   set B0 = `echo $weight0 $pdbscale | awk '{print $1/$2}'`

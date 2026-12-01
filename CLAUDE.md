@@ -24,6 +24,10 @@ and the restraint-class tests that follow from it.
   and do not trust its 0.5 A default grid at high resolution (27% low at 0.965 A).  Since 1ec6916 rholabel, and so
   `bulk_solvent_runme.com`'s density-derived restraint weights, read about 1.2x higher at 1aho resolution.
 - Only restraints with k >= `cutoff_weight` reach the MD (409 of 2258 at the end of a 1aho weight convergence).
+- **Big supercells overflow pmemd's long-range vdW correction** (32-bit products of LJ type counts once a type has
+  more than 46,340 atoms): VDWAALS is wrong and the printed pressure reads high by 2 dE / V, +290 to +385 bar for
+  the 6c2r 2x2x2 builds, so barometer hydration under-fills them.  `split_ljtypes.com` splits crowded types into
+  exact copies; leap2amber.com and optimize_weights_runme.com apply it.  See `PRESSURE.md`.
 
 ## Compiling the C Programs
 

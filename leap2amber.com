@@ -499,6 +499,16 @@ if( $nonortho ) then
   mv ${t}chbox.parm7 ${t}tleaped.parm7
 endif
 
+# pmemd's long-range vdW correction multiplies LJ atom-type counts as 32-bit integers, so once one type has more
+# than 46340 atoms (big supercells: 6c2r 2x2x2, 1aho 4x4x6) it prints a wrong VDWAALS and a pressure 300-700 bar
+# high.  Split crowded types into exact copies here, before padded.parm7 and xtal.prmtop are made from this
+# topology: strips by cpptraj V7 and ParmEd keep the copies apart.  Small systems are left as they are.
+split_ljtypes.com ${t}tleaped.parm7
+if( $status ) then
+  set BAD = "split_ljtypes.com failed on the tleap topology"
+  goto exit
+endif
+
 set charge = `awk '/unperturbed charge/{gsub("[)(]","");print $7}' ${t}tleap.out | tail -n 1`
 if( "$charge" == "" ) set charge = 0
 echo "net charge: $charge"
