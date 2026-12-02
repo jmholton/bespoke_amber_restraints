@@ -33,6 +33,11 @@ if (! $?CCP4 && -e /programs/ccp4-9/bin/ccp4.setup-csh) source /programs/ccp4-9/
 #   set pmemin = "srun --partition=gpu --gres=gpu:1 pmemd.cuda_DPFP"
 #   set sander = "srun --partition=xds sander.OMP"
 # Without a GPU use pmemd.MPI or sander (slow).
+# Each MD stage is its own job, so a GPU is held only while a stage runs; the CPU part of an iteration (maps, R,
+# restraint update) leaves it idle (itr_timing.py measures the split: a 1aho unit cell is ~60% MD).  More runs than
+# GPUs fill those gaps; on a shared queue, submit the extra runs' stages at lower priority so they never take a GPU
+# ahead of someone else's waiting job, e.g. in those run directories' own copy of this file:
+#   set pmemd  = "srun --nice=10000 --partition=gpu --gres=gpu:1 pmemd.cuda_SPFP"
 set pmemd  = "pmemd.cuda_SPFP"
 set pmemin = "pmemd.cuda_DPFP"
 set sander = "sander"

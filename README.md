@@ -147,6 +147,7 @@ vi compute_settings.sourceme
 
 The scripts read it from the **current directory** at start-up, before `xtal_properties.sourceme` and `user_settings.sourceme`. Keep one copy in the working directory and symlink it into every run directory (`ln -sf ../compute_settings.sourceme .`), as the example scripts do. A site-wide copy can live one level above the working directories: when a working directory has none, the example scripts link `../compute_settings.sourceme` if it exists, else copy the template into place with a note. It is a different file from `settings.sourceme`, which holds `optimize_weights_runme.com` run parameters only.
 
+**How many runs per GPU.** Every MD stage of an iteration is a separate `$pmemd` call, so a run holds a GPU only while a stage runs. The rest of the iteration (structure factors, R, the restraint update) is CPU work, during which the GPU sits idle. `itr_timing.py rundir ...` reports the split from a run's own files: for a 1aho unit cell, MD is 55–65% of a 300–330 s iteration, so one GPU can carry about 1.6 runs. To use the gaps, start more runs than GPUs. On a shared SLURM queue, give the extra runs a copy of this file with `srun --nice=10000 ...` in `pmemd` (and `pmemin`, `srungpu`): their stages then queue behind everyone else's and only fill GPUs nobody is waiting for. (Under `priority/basic`, i.e. first-come-first-served, `--nice=N` lowers a job's priority by N.)
 
 ---
 
@@ -498,6 +499,8 @@ All scripts use the `.com` extension (tcsh) and accept `key=value` command-line 
 ### Master script
 
 **`optimize_weights_runme.com`** — Main entry point. Reads `xtal_properties.sourceme` and optionally `settings.sourceme`, then runs the MD → map → difference map → weight update loop. Self-discovers restart files so it can resume a previous run. Stop by creating an `exit` file in the run directory.
+
+**`itr_timing.py`** — `itr_timing.py rundir ...`: per-iteration MD (GPU) and non-MD (CPU) seconds of running or finished runs, and how many runs one GPU can carry (see *How many runs per GPU* under `compute_settings.sourceme`).
 
 **`bulk_solvent_runme.com`** — Quick-and-dirty explicit-solvent bulk-solvent map (FPART/PHIPART) from any PDB file: supercell, salt, water, and MD under fixed density-derived restraints only, no weight optimization. See [Quick bulk-solvent map](#quick-bulk-solvent-map-bulk_solvent_runmecom).
 
