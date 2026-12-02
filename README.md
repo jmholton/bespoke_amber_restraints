@@ -147,6 +147,7 @@ vi compute_settings.sourceme
 
 The scripts read it from the **current directory** at start-up, before `xtal_properties.sourceme` and `user_settings.sourceme`. Keep one copy in the working directory and symlink it into every run directory (`ln -sf ../compute_settings.sourceme .`), as the example scripts do. A site-wide copy can live one level above the working directories: when a working directory has none, the example scripts link `../compute_settings.sourceme` if it exists, else copy the template into place with a note. It is a different file from `settings.sourceme`, which holds `optimize_weights_runme.com` run parameters only.
 
+
 ---
 
 ## Quick Start
@@ -252,6 +253,8 @@ mkdir centroids
 ```
 
 The script `centroids_nearby_runme.com` then matches each AMBER atom to its nearest reference point when generating the restraint list.
+
+The centroid model may carry alternate conformations, for a few residues or for every atom (e.g. a two-conformer model with A/B throughout). Each altloc becomes a reference point of its own, and an atom claims the nearer of its A/B points (symmetric side-chain atoms of Asp, Glu, Asn, Gln, Phe, Tyr and His are matched either way round). `expand2supercell_runme.com refpdb=` and the reference-point consolidation in `optimize_weights_runme.com` keep every altloc of the centroid model even when the full-length model has fewer.
 
 ### Step 6 — Run the optimization loop
 
@@ -575,7 +578,7 @@ All scripts use the `.com` extension (tcsh) and accept `key=value` command-line 
 |---|---|
 | `rst2pdb_runme.com` | Convert AMBER restart (`.rst7`) to PDB format using `cpptraj`. Tries available topology files. |
 | `update_centroid_positions_runme.com` | Update the reference coordinate file (`ref.crd`) from a current restraint PDB and structure. |
-| `combine_pdbs_runme.com` | Merge two PDB files, matching atoms by name/residue and filling in from the reference. |
+| `combine_pdbs_runme.com` | Merge two PDB files, matching atoms by name/residue and filling in from the reference. Atoms are matched by name **and altloc**: only atoms present in the reference are printed. |
 | `reorganize_pdb_runme.com` | Renumber and reorganize a PDB file. |
 | `flip_to_target_runme.com` | Flip ambiguous sidechain conformations (e.g., ASN/GLN amide) to best match a target. |
 | `align_to_reference_runme.com` | Align a structure to a reference using selected atoms. |
@@ -596,6 +599,7 @@ All scripts use the `.com` extension (tcsh) and accept `key=value` command-line 
 | `build_n2c.awk` | Build N-terminal to C-terminal peptide backbone. |
 | `build_side.awk` | Build sidechain atoms from backbone geometry. |
 | `waterconf.awk` | Generate water molecule orientation from oxygen position. |
+| `insert_missing_atoms.awk` | `insert_missing_atoms.awk template.pdb extra.pdb`: the template plus every atom of `extra.pdb` it lacks (by name, altloc, residue), each inserted after its residue. A template for `combine_pdbs_runme.com` and the `refpdb=` options that keeps every atom of the model being placed. |
 
 ---
 

@@ -190,7 +190,19 @@ if(-e "$refpdb") then
       cat >> ${t}temp.pdb
     endif
     filter_pdb.awk -v skip=water $pdbfile >> ${t}temp.pdb
-    combine_pdbs_runme.com ${t}temp.pdb $refpdb outfile=${t}dry.pdb >> $logfile
+    # combine_pdbs keeps only atoms whose name AND altloc are in its template.  refpdb is here for the full
+    # sequence (CA/OXT placeholders), not to filter the model: splice into refpdb plus the model atoms refpdb
+    # lacks (altlocs it does not have, atoms it does not have), so a model with more altlocs than refpdb (e.g. a
+    # centroid model split A/B everywhere, expanded against a full-length model split at a few residues) keeps
+    # them all.  Then drop placeholders the model supersedes with the same atom in another altloc.
+    filter_pdb.awk -v skip=water $pdbfile >! ${t}model.pdb
+    insert_missing_atoms.awk $refpdb ${t}model.pdb >! ${t}refunion.pdb
+    combine_pdbs_runme.com ${t}temp.pdb ${t}refunion.pdb outfile=${t}dry0.pdb >> $logfile
+    awk 'FNR==NR{if(/^ATOM|^HETAT/) m[substr($0,13,4) substr($0,18,10)]=1; next}\
+      /^ATOM|^HETAT/ && substr($0,55,12)=="  0.00  0.00" && $NF=="He" && m[substr($0,13,4) substr($0,18,10)]{next}\
+      {print}' ${t}model.pdb ${t}dry0.pdb >! ${t}dry.pdb
+    set test = `diff ${t}refunion.pdb $refpdb | awk '/^</' | wc -l`
+    echo "$test model atoms not in $refpdb kept"
     egrep "^CRYST|^ATOM|^HETAT" ${t}dry.pdb >! ${t}padded.pdb
     filter_pdb.awk -v only=water,atoms $pdbfile >> ${t}padded.pdb
     set pdbfile = ${t}padded.pdb

@@ -609,11 +609,20 @@ if( -e all_possible_refpoints.pdb && -e amberme.pdb ) then
   set am_ch = `awk '/^ATOM/ && substr($0,13,4)==" CA " && substr($0,18,3)!="HOH"{print substr($0,22,1)}' amberme.pdb | sort -u | wc -l`
   if( $rp_ch > $am_ch ) then
     echo "consolidating reference points ($rp_ch protein chains) to the model scheme ($am_ch chains)"
-    # fulllength_super keeps the altlocs: reorganize keeps only atoms present in refpdb, so
-    # fulllength_noalt here would silently drop every altloc reference point
-    reorganize_pdb_runme.com all_possible_refpoints.pdb refpdb=../centroids/fulllength_super.pdb \
+    # reorganize keeps only protein atoms whose name AND altloc are in refpdb.  fulllength_super has the
+    # full-length model's altlocs only (fulllength_noalt would have none), so a centroid model with altlocs the
+    # full-length model lacks (or atoms it lacks) would lose those reference points here.  The template is
+    # fulllength_super plus every refpoint atom it does not have, inserted into its residue.
+    insert_missing_atoms.awk ../centroids/fulllength_super.pdb all_possible_refpoints.pdb \
+      >! refpoints_refpdb.pdb
+    reorganize_pdb_runme.com all_possible_refpoints.pdb refpdb=refpoints_refpdb.pdb \
       outfile=refpoints_consolidated.pdb phenix_bumpcheck=0 declash=0 debug=0 >&! reorg_refpoints.log
     if( -e refpoints_consolidated.pdb ) then
+      set n_in  = `egrep -c '^ATOM|^HETAT' all_possible_refpoints.pdb`
+      set n_out = `egrep -c '^ATOM|^HETAT' refpoints_consolidated.pdb`
+      if( "$n_in" != "$n_out" ) then
+        echo "WARNING: refpoint consolidation changed the number of reference points: $n_in -> $n_out (reorg_refpoints.log)"
+      endif
       mv refpoints_consolidated.pdb all_possible_refpoints.pdb
     else
       echo "WARNING: refpoint consolidation failed (reorg_refpoints.log) - using raw refpoints"
