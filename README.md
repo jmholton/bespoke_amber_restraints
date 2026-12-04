@@ -416,6 +416,7 @@ All parameters are set with `key=value` syntax on the command line or in `settin
 | `weight_power_kTmult` | `1` | Define "small" as ≤ N × kT for the `weight_power` operation. |
 | `halfrho_pos` | `auto` | Sigma threshold for a significant positive Fo-Fc peak. Weights below threshold are not increased. |
 | `halfrho_neg` | `auto` | Sigma threshold for a significant negative Fo-Fc peak. |
+| `reltol` | `0.5` | Relative tolerance: each atom's threshold is `max(halfrho, reltol × abs(2Fo-Fc at its reference point))`, so a weight moves only when the misfit is both above the noise and this fraction of the atom's own peak. Keeps sharp heavy atoms (disulfide S) from pegging on small offsets. `0` = absolute thresholds only. |
 | `ambig_same_weight` | `1` | Force symmetry-equivalent atoms (e.g., OD1/OD2 on ASP) to share the same weight. |
 
 ### Diffuse scattering

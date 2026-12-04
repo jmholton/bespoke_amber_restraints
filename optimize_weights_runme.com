@@ -196,7 +196,8 @@ set halfrho_ramp = none
 set euler_P = 0.5
 # relative tolerance: a weight moves only when its misfit also exceeds reltol x the atom's own 2fofc peak
 # (per-atom threshold max(halfrho, reltol*|2fofc|); 0 = off).  Stops sharp heavy atoms (SG) pegging on 0.2 A offsets.
-set reltol = 0
+# Default 0.5 (2026-12-04, 1aho: SG pegging 78% -> 1-9% of itrs, releases 2.5 -> 0.7 per itr, Rwork/Rfree ~1 point lower)
+set reltol = 0.5
 # the same choice for the B-factor update (Bfac_update_diffmap.com, its own map: cootme.mtz with Bfac_fft_B)
 set Bfac_halfrho = auto
 # apply an overall scale factor to all weights every round (held at 1 while max_mult_ramp is still ramping)

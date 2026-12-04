@@ -44,7 +44,8 @@ set euler_P = 0.5
 # must be above the noise (halfrho, absolute sigma) AND a fraction reltol of the atom's own peak before its weight
 # moves.  Noise stays absolute, so halfrho (auto/euler) is still the floor.  0 = off.  Without it sharp, heavy atoms
 # (disulfide SG at 0.96 A: 2fofc ~22 sigma) peg at max_mult on 0.2 A offsets that read as 7-9 sigma dipoles.
-set reltol = 0
+# Default 0.5 since 2026-12-04 (1aho: SG at full step 78% -> 1-9% of itrs, releases 2.5 -> 0.7/itr, R about -1 point).
+set reltol = 0.5
 set thresh_refmap = 1.0
 set elim_refmap = 0.0
 set max_mult = 2.0
