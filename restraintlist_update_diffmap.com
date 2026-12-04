@@ -32,6 +32,19 @@ set fft_B = 0
 set shan_B = auto
 set halfrho_pos = auto
 set halfrho_neg = auto
+# halfrho_pos/neg=euler: the Euler-characteristic peak law (euler_halfrho.com) with the effective resolution of
+# the coefficients the difference map was made from (euler_mtz, column euler_label, blurred by euler_fft_B, cut
+# at euler_reso): the rho/sigma at which P(at least one noise peak in the ASU) = euler_P
+set euler_mtz = ""
+set euler_label = DELFWT
+set euler_fft_B = 0
+set euler_reso = 0
+set euler_P = 0.5
+# reltol: relative tolerance.  Each atom's threshold becomes max(halfrho, reltol * |2fofc at its refpoint|): a misfit
+# must be above the noise (halfrho, absolute sigma) AND a fraction reltol of the atom's own peak before its weight
+# moves.  Noise stays absolute, so halfrho (auto/euler) is still the floor.  0 = off.  Without it sharp, heavy atoms
+# (disulfide SG at 0.96 A: 2fofc ~22 sigma) peg at max_mult on 0.2 A offsets that read as 7-9 sigma dipoles.
+set reltol = 0
 set thresh_refmap = 1.0
 set elim_refmap = 0.0
 set max_mult = 2.0
@@ -410,6 +423,21 @@ if( "$halfrho" == "" ) set halfrho = 5
 if( "$halfrho_pos" == "auto") set halfrho_pos = $halfrho
 if( "$halfrho_neg" == "auto") set halfrho_neg = $halfrho
 
+if( "$halfrho_pos" == "euler" || "$halfrho_neg" == "euler" ) then
+  if(! -e "$euler_mtz") then
+    set BAD = "halfrho=euler needs the difference-map coefficients: euler_mtz=$euler_mtz"
+    goto exit
+  endif
+  set euler = `euler_halfrho.com $euler_mtz label=$euler_label fft_B=$euler_fft_B reso=$euler_reso P=$euler_P tempfile=${t}euler_`
+  if( $status || $#euler != 3 ) then
+    set BAD = "euler_halfrho.com failed on $euler_mtz: $euler"
+    goto exit
+  endif
+  echo "Euler: d_eff = $euler[1] A of $euler_label in $euler_mtz (fft_B $euler_fft_B), $euler[3] resels/ASU -> P=$euler_P at $euler[2] sigma"
+  if( "$halfrho_pos" == "euler") set halfrho_pos = $euler[2]
+  if( "$halfrho_neg" == "euler") set halfrho_neg = $euler[2]
+endif
+
 
 echo "half-rho: $halfrho_pos $halfrho_neg"
 
@@ -419,19 +447,22 @@ echo "half-rho: $halfrho_pos $halfrho_neg"
 # if ref is positive and xyz is positive, look at delta
 # if ref is negative and xyz is negative, decrease weight
 # if ref (2fofc) is below threshold and ref is negative, no action
-echo "$halfrho_pos $halfrho_neg $thresh_refmap $max_mult $negative_scale" |\
+echo "$halfrho_pos $halfrho_neg $thresh_refmap $max_mult $negative_scale $reltol" |\
 cat - ${t}rhos.txt |\
-awk 'NR==1{halfrho_pos=$1;halfrho_neg=$2;thresh_refmap=$3;max_mult=$4;negative_scale=$5;next}\
+awk 'NR==1{halfrho_pos=$1;halfrho_neg=$2;thresh_refmap=$3;max_mult=$4;negative_scale=$5;reltol=$6+0;next}\
    {a=$1;fofc_ref=$2;fofc_xyz=$3;twofofc_ref=$4;\
     delta_fofc=fofc_ref-fofc_xyz;\
+    # per-atom thresholds: noise floor halfrho, raised to reltol x this atom own 2fofc peak \
+    hp=halfrho_pos;hn=halfrho_neg;rt=reltol*(twofofc_ref<0?-twofofc_ref:twofofc_ref);\
+    if(rt>hp)hp=rt; if(rt>hn)hn=rt;\
     # transform sigmas into significance \
-    signif_ref=(fofc_ref/halfrho_pos)**5;\
-    signif_xyz=(fofc_xyz/halfrho_pos)**5;\
-    signif_del=(delta_fofc/halfrho_pos)**5;}\
+    signif_ref=(fofc_ref/hp)**5;\
+    signif_xyz=(fofc_xyz/hp)**5;\
+    signif_del=(delta_fofc/hp)**5;}\
     # allow different settings for pos and neg sidebands \
-    fofc_ref<0{signif_ref=(fofc_ref/halfrho_neg)**5}\
-    fofc_xyz<0{signif_xyz=(fofc_xyz/halfrho_neg)**5}\
-    delta_fofc<0{signif_del=(delta_fofc/halfrho_neg)**5}\
+    fofc_ref<0{signif_ref=(fofc_ref/hn)**5}\
+    fofc_xyz<0{signif_xyz=(fofc_xyz/hn)**5}\
+    delta_fofc<0{signif_del=(delta_fofc/hn)**5}\
     # use reference score as overall down-weight \
     {squelch=signif_ref}\
     squelch>0{squelch=0}\

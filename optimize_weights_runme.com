@@ -182,10 +182,23 @@ set fft_B_ramp = none
 # weight regularizations can be tuned independently.  0 = no blur (unchanged behaviour).
 set Bfac_fft_B = 0
 set shan_B = auto
-# criteria for statistical significance in difference peaks
+# criteria for statistical significance in difference peaks: the fofc.map rho/sigma that moves a weight by the full
+# max_mult (a probe at rho moves it by max_mult^((rho/halfrho)^5)).
+#  auto  = Gaussian count of independent voxels of a B = fft_B+2 atom (1aho: 9704 voxels, 3.97 sigma)
+#  euler = Euler-characteristic peak law (euler_halfrho.com) with the effective resolution d_eff of this iteration's
+#          fofc coefficients (cootme.mtz DELFWT, fft_B applied): the rho/sigma where P(at least one noise peak in the
+#          ASU) = euler_P.  Model-phase error, not SIGF, dominates these coefficients and gives them a lower d_eff
+#          than the data (1aho: 1.46 A for 0.97 A data, so halfrho 4.75 sigma: at 3.97 sigma the move is 0.41x).
+#  a number = that rho/sigma
 set halfrho_pos = auto
 set halfrho_neg = auto
 set halfrho_ramp = none
+set euler_P = 0.5
+# relative tolerance: a weight moves only when its misfit also exceeds reltol x the atom's own 2fofc peak
+# (per-atom threshold max(halfrho, reltol*|2fofc|); 0 = off).  Stops sharp heavy atoms (SG) pegging on 0.2 A offsets.
+set reltol = 0
+# the same choice for the B-factor update (Bfac_update_diffmap.com, its own map: cootme.mtz with Bfac_fft_B)
+set Bfac_halfrho = auto
 # apply an overall scale factor to all weights every round (held at 1 while max_mult_ramp is still ramping)
 set weight_scaledown = 1
 # apply a different scale factor to negative peaks
@@ -1514,6 +1527,7 @@ restraintlist_update_diffmap.com fofc.map \
   max_weight=$max_wB max_mult=$max_mult \
   ambig_same_weight=$ambig_same_weight \
   halfrho_pos=$halfrho_pos halfrho_neg=$halfrho_neg \
+  euler_mtz=cootme.mtz euler_fft_B=$fft_B euler_reso=$reso euler_P=$euler_P reltol=$reltol \
   refpointspdb=current_restraints.pdb $rud_dbg \
   outmults=sorted_mults_${itr}.txt \
   outfile=new_restraints.pdb >&! restraint_update_${itr}.log
@@ -1573,6 +1587,7 @@ endif
 rm -f new_Bfac.pdb new_Bfac.map
 Bfac_update_diffmap.com Bfac.pdb modulo=$modulo mtzfile=cootme.mtz \
   max_mod=$Bfac_maxmod mod_mode=$Bfac_modmode fft_B=$Bfac_fft_B min_Bfac=$Bfac_min $Bmapopt \
+  halfrho_pos=$Bfac_halfrho halfrho_neg=$Bfac_halfrho euler_P=$euler_P \
   tempfile=${scratch}/Bud_ >&! Bfac_update_${itr}.log
 if( $status || ! -e new_Bfac.pdb) then
   set BAD = "Bfac update diffmap failed"

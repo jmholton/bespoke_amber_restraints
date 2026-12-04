@@ -35,6 +35,9 @@ set shan_B = auto
 set Wilson_B = 2
 set halfrho_pos = auto
 set halfrho_neg = auto
+# halfrho_pos/neg=euler: the Euler-characteristic peak law (euler_halfrho.com) with the effective resolution of
+# the mtzfile coefficients this map is made from: the rho/sigma at which P(at least one noise peak in the ASU) = euler_P
+set euler_P = 0.5
 set max_mod = 2.0
 set mod_mode = add
 set max_Bfac = 999.99
@@ -299,6 +302,16 @@ set halfrho = `tail -n 1 ${t}gnuplot.log | awk '{print $NF}'`
 if( "$halfrho" == "" ) set halfrho = 5
 if( "$halfrho_pos" == "auto") set halfrho_pos = $halfrho
 if( "$halfrho_neg" == "auto") set halfrho_neg = $halfrho
+if( "$halfrho_pos" == "euler" || "$halfrho_neg" == "euler" ) then
+  set euler = `euler_halfrho.com $mtzfile label=$mtzlabel fft_B=$fft_B reso=$fftreso P=$euler_P tempfile=${t}euler_`
+  if( $status || $#euler != 3 ) then
+    set BAD = "euler_halfrho.com failed on $mtzfile: $euler"
+    goto exit
+  endif
+  echo "Euler: d_eff = $euler[1] A of $mtzlabel in $mtzfile (fft_B $fft_B), $euler[3] resels/ASU -> P=$euler_P at $euler[2] sigma"
+  if( "$halfrho_pos" == "euler") set halfrho_pos = $euler[2]
+  if( "$halfrho_neg" == "euler") set halfrho_neg = $euler[2]
+endif
 
 
 echo "half-rho: $halfrho_pos $halfrho_neg"
