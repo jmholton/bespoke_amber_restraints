@@ -194,10 +194,12 @@ set halfrho_pos = auto
 set halfrho_neg = auto
 set halfrho_ramp = none
 set euler_P = 0.5
-# relative tolerance: a weight moves only when its misfit also exceeds reltol x the atom's own 2fofc peak
-# (per-atom threshold max(halfrho, reltol*|2fofc|); 0 = off).  Stops sharp heavy atoms (SG) pegging on 0.2 A offsets.
-# Default 0.5 (2026-12-04, 1aho: SG pegging 78% -> 1-9% of itrs, releases 2.5 -> 0.7 per itr, Rwork/Rfree ~1 point lower)
-set reltol = 0.5
+# relative tolerance, a true fraction of each atom's own density: a weight moves only when its Fo-Fc misfit also
+# exceeds reltol x the reference (2fofc) density at its refpoint, both in absolute map units (per-atom threshold in
+# Fo-Fc sigma: max(halfrho, reltol*rho_2fofc/rms_fofc); 0 = off).  Stops sharp heavy atoms (SG) pegging on 0.2 A
+# offsets.  0.2 (2026-12-05) is the old sigma-ratio reltol=0.5 on 1aho (rms_fofc/rms_2fofc = 0.39 at itr ~190), which
+# took SG pegging 78% -> 11-20% of itrs and Rwork/Rfree down 0.3-0.8 points.
+set reltol = 0.2
 # the same choice for the B-factor update (Bfac_update_diffmap.com, its own map: cootme.mtz with Bfac_fft_B)
 set Bfac_halfrho = auto
 # apply an overall scale factor to all weights every round (held at 1 while max_mult_ramp is still ramping)
@@ -1478,6 +1480,8 @@ labin F1=DELFWT PHI=PHDELWT
 scale F1 1 $fft_B
 reso $reso
 EOF
+# absolute rms of the Fo-Fc map (same scale as reference.map: DELFWT = Fref - Fcalc), for reltol
+set fofc_rms = `echo | mapdump mapin ffted.map | awk '/Rms deviation from mean density/{print $NF}'`
 mapmask mapin ffted.map mapout fofc.map << EOF >> $nc2log
 scale sigma 1
 xyzlim asu
@@ -1528,7 +1532,7 @@ restraintlist_update_diffmap.com fofc.map \
   max_weight=$max_wB max_mult=$max_mult \
   ambig_same_weight=$ambig_same_weight \
   halfrho_pos=$halfrho_pos halfrho_neg=$halfrho_neg \
-  euler_mtz=cootme.mtz euler_fft_B=$fft_B euler_reso=$reso euler_P=$euler_P reltol=$reltol \
+  euler_mtz=cootme.mtz euler_fft_B=$fft_B euler_reso=$reso euler_P=$euler_P reltol=$reltol fofc_rms=$fofc_rms \
   refpointspdb=current_restraints.pdb $rud_dbg \
   outmults=sorted_mults_${itr}.txt \
   outfile=new_restraints.pdb >&! restraint_update_${itr}.log

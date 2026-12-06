@@ -40,12 +40,18 @@ set euler_label = DELFWT
 set euler_fft_B = 0
 set euler_reso = 0
 set euler_P = 0.5
-# reltol: relative tolerance.  Each atom's threshold becomes max(halfrho, reltol * |2fofc at its refpoint|): a misfit
-# must be above the noise (halfrho, absolute sigma) AND a fraction reltol of the atom's own peak before its weight
-# moves.  Noise stays absolute, so halfrho (auto/euler) is still the floor.  0 = off.  Without it sharp, heavy atoms
-# (disulfide SG at 0.96 A: 2fofc ~22 sigma) peg at max_mult on 0.2 A offsets that read as 7-9 sigma dipoles.
-# Default 0.5 since 2026-12-04 (1aho: SG at full step 78% -> 1-9% of itrs, releases 2.5 -> 0.7/itr, R about -1 point).
-set reltol = 0.5
+# reltol: relative tolerance, a true fraction of the atom's own density.  Each atom's threshold (in Fo-Fc sigma)
+# becomes  max( halfrho, reltol * rho_2fofc / rms_fofc ),  rho_2fofc = the reference (2fofc) map at its refpoint and
+# rms_fofc = rms of the Fo-Fc map before sigma scaling, both on the same absolute scale: the misfit must be above the
+# noise (halfrho) AND a fraction reltol of the atom's own density before its weight moves.  Noise stays absolute, so
+# halfrho (auto/euler) is still the floor; reltol only raises it, for atoms with rho_2fofc > halfrho*rms_fofc/reltol.
+# 0 = off.  Without it sharp, heavy atoms (disulfide SG at 0.96 A) peg at max_mult on 0.2 A offsets.
+# (Before 2026-12-05 reltol multiplied the 2fofc value in 2fofc sigma, i.e. was a threshold on (fofc/sigma)/(2fofc/
+# sigma): its true fraction was reltol * rms_fofc/rms_2fofc, 0.5 -> ~0.2 on 1aho, and drifted as the fit improved.)
+set reltol = 0.2
+# absolute rms of the Fo-Fc map before sigma scaling, on the scale of refmap.  auto: from mtzfile, else measured on
+# diffmap (which must then be unscaled; a sigma-scaled diffmap with reltol > 0 and no fofc_rms is an error)
+set fofc_rms = auto
 set thresh_refmap = 1.0
 set elim_refmap = 0.0
 set max_mult = 2.0
@@ -156,6 +162,7 @@ if(-e "$mtzfile") then
   labin F1=FWT PHI=PHWT
   $GRID
 EOF
+  set ref_rms = `echo | mapdump mapin ${t}ffted.map | awk '/Rms deviation from mean density/{print $NF}'`
   # always do sigma scale?
   echo scale sigma 1 0 |\
   mapmask mapin ${t}ffted.map mapout ${t}refmap_sigma.map >> $logfile
@@ -167,6 +174,7 @@ EOF
   scale F1 1 $fft_B
   reso 1
 EOF
+  if( "$fofc_rms" == "auto" ) set fofc_rms = `echo | mapdump mapin ${t}ffted.map | awk '/Rms deviation from mean density/{print $NF}'`
   echo scale sigma 1 0 |\
   mapmask mapin ${t}ffted.map mapout ${t}fofc_sigma.map >> $logfile
   echo | mapdump mapin ${t}fofc_sigma.map | grep "mum dens"
@@ -197,6 +205,7 @@ endif
 
 
 if(-e "$refmap") then
+  set ref_rms = `echo | mapdump mapin $refmap | awk '/Rms deviation from mean density/{print $NF}'`
   echo scale sigma 1 0 |\
   mapmask mapin $refmap mapout ${t}refmap_sigma.map >> $logfile
 endif
@@ -212,6 +221,24 @@ if(! -e "$diffmap" ) then
 endif
 
 echo "" | mapdump mapin $diffmap >! ${t}mapdump.txt
+
+# reltol is a fraction of the 2fofc density: convert 2fofc-sigma units to Fo-Fc sigma with rms(2fofc)/rms(Fo-Fc)
+set relscale = 1
+if( `echo $reltol | awk '{print ($1>0)}'` ) then
+  if( "$fofc_rms" == "auto" ) then
+    set fofc_rms = `awk '/Rms deviation from mean density/{print $NF}' ${t}mapdump.txt`
+    if( `echo $fofc_rms | awk '{print ($1>0.98 && $1<1.02)}'` ) then
+      set BAD = "reltol=$reltol needs fofc_rms= (the Fo-Fc map rms before sigma scaling): $diffmap is sigma-scaled"
+      goto exit
+    endif
+  endif
+  set relscale = `echo $ref_rms $fofc_rms | awk '$2>0{print $1/$2}'`
+  if( "$relscale" == "" ) then
+    set BAD = "reltol: cannot get rms(2fofc)/rms(Fo-Fc) from ref_rms=$ref_rms fofc_rms=$fofc_rms"
+    goto exit
+  endif
+  echo "reltol: rms(2fofc) $ref_rms / rms(Fo-Fc) $fofc_rms = $relscale -> threshold max(halfrho, $reltol x $relscale x 2fofc sigma)"
+endif
 set GRID = `awk '/Grid sampling/{print "GRID", $(NF-2), $(NF-1), $NF; exit}' ${t}mapdump.txt`
 set AXIS = `awk '/Fast, medium, slow/{print "AXIS", $(NF-2), $(NF-1), $NF}' ${t}mapdump.txt | awk '$NF !~ /[^ XYZ]/'`
 set LIMITS = `awk '/Fast, medium, slow/{o[$(NF-2)]=1;o[$(NF-1)]=2;o[$NF]=3; print "XYZLIM",b[o["X"]],e[o["X"]], b[o["Y"]],e[o["Y"]], b[o["Z"]],e[o["Z"]]; exit} /Start and stop points/{b[1]=$(NF-5); e[1]=$(NF-4); b[2]=$(NF-3); e[2]=$(NF-2); b[3]=$(NF-1); e[3]=$NF}' ${t}mapdump.txt`
@@ -448,13 +475,13 @@ echo "half-rho: $halfrho_pos $halfrho_neg"
 # if ref is positive and xyz is positive, look at delta
 # if ref is negative and xyz is negative, decrease weight
 # if ref (2fofc) is below threshold and ref is negative, no action
-echo "$halfrho_pos $halfrho_neg $thresh_refmap $max_mult $negative_scale $reltol" |\
+echo "$halfrho_pos $halfrho_neg $thresh_refmap $max_mult $negative_scale $reltol $relscale" |\
 cat - ${t}rhos.txt |\
-awk 'NR==1{halfrho_pos=$1;halfrho_neg=$2;thresh_refmap=$3;max_mult=$4;negative_scale=$5;reltol=$6+0;next}\
+awk 'NR==1{halfrho_pos=$1;halfrho_neg=$2;thresh_refmap=$3;max_mult=$4;negative_scale=$5;reltol=$6+0;relscale=$7+0;next}\
    {a=$1;fofc_ref=$2;fofc_xyz=$3;twofofc_ref=$4;\
     delta_fofc=fofc_ref-fofc_xyz;\
-    # per-atom thresholds: noise floor halfrho, raised to reltol x this atom own 2fofc peak \
-    hp=halfrho_pos;hn=halfrho_neg;rt=reltol*(twofofc_ref<0?-twofofc_ref:twofofc_ref);\
+    # per-atom thresholds: noise floor halfrho, raised to reltol x this atom own 2fofc density in Fo-Fc sigma \
+    hp=halfrho_pos;hn=halfrho_neg;rt=reltol*relscale*(twofofc_ref<0?-twofofc_ref:twofofc_ref);\
     if(rt>hp)hp=rt; if(rt>hn)hn=rt;\
     # transform sigmas into significance \
     signif_ref=(fofc_ref/hp)**5;\
