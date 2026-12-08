@@ -275,6 +275,13 @@ The script self-discovers prior restart files and loops indefinitely. To stop it
 touch exit      # stops after the current iteration completes
 ```
 
+To see how a run is going, `run_report.py run01 [run02 ...]` prints a one-screen summary per run: progress and speed,
+fit to the reference map, the restraint population and its challenge, how often weights hit the full step or get
+released, whether the RESTRAINT energy has settled, geometry and drift, and flags worth acting on (atoms that peg,
+cis peptides, a run gone idle).  `run_report.py history run01` shows the same numbers as trends in blocks of 10
+iterations, `run_report.py atoms run01` ranks the atoms that keep pegging or getting pushed down, and
+`run_report.py rfactor run01 --fobs data.mtz` scores the MD ensemble against Fobs (needs gemmi and numpy).
+
 Key output files to monitor:
 
 | File | Contents |
@@ -500,6 +507,12 @@ All scripts use the `.com` extension (tcsh) and accept `key=value` command-line 
 ### Master script
 
 **`optimize_weights_runme.com`** — Main entry point. Reads `xtal_properties.sourceme` and optionally `settings.sourceme`, then runs the MD → map → difference map → weight update loop. Self-discovers restart files so it can resume a previous run. Stop by creating an `exit` file in the run directory.
+
+**`run_report.py`** — `run_report.py rundir ...`: is a run going well?  One-screen health summary per run (the
+default), plus `history` (trends in blocks of iterations), `restraints` (restraint population, weights and challenge,
+one row per run, `--mean` to average replicas), `atoms` (pegging / release / push-down ranking, copies pooled) and
+`rfactor --fobs X.mtz` (R-work/R-free of the ensemble's `avg_N.mtz` against Fobs; gemmi + numpy).  Reads only the
+run's own files; stdlib python apart from `rfactor`.  `run_report.py -h` explains every column.
 
 **`itr_timing.py`** — `itr_timing.py rundir ...`: per-iteration MD (GPU) and non-MD (CPU) seconds of running or finished runs, and how many runs one GPU can carry (see *How many runs per GPU* under `compute_settings.sourceme`).
 
