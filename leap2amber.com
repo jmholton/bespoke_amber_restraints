@@ -1223,35 +1223,18 @@ awk 'NR==1{cw=$1;ow=$2;next}\
   type=="omega" {print "   r1=134., r2=135., r3=225., r4=226., rk2 ="ow", rk3="ow",  &end"}' |\
 cat >! chir_omega.rst
 
-cat << EOF >! omegafix_stub.in
-  nmropt=1, /
- &wt type='END'  /
-DISANG=chir_omega.rst
- &dummy  i=1, 
-EOF
-
 if ( $restrain_omega ) then
   echo "applying chiral and omega restraints in chir_omega.rst"
   foreach Stage ( Cpu Min Cool Heat Equi )
+    if( ! -e ${t}${Stage}.in ) continue
     echo -n "$Stage  "
     cp ${t}${Stage}.in ${t}${Stage}_old.in
-    set hasnmr = `grep ' nmropt=1' ${t}${Stage}.in | wc -l`
-    if( ! $hasnmr ) then
-      echo "adding nmropt=1"
-      cat ${t}${Stage}.in |\
-      awk '{print} /gamma_ln=/{print "  nmropt=1,"}' |\
-      cat >! ${t}.in
-      mv ${t}.in ${t}${Stage}.in 
+    # nmropt=1 in &cntrl; &wt type='END' / DISANG=chir_omega.rst / &dummy after the namelists and any &wt cards
+    mdin_edit.awk -v disang=chir_omega.rst ${t}${Stage}_old.in >! ${t}${Stage}.in
+    if( $status ) then
+      echo "ERROR: mdin_edit.awk could not add DISANG to ${Stage}.in"
+      exit 9
     endif
-    cat ${t}${Stage}.in >! ${t}.in
-    set haswt = `egrep '^&wt ' ${t}${Stage}.in | wc -l`
-    if( ! $haswt ) then
-      grep "wt type" omegafix_stub.in >> ${t}.in
-    endif
-    egrep "DISA|dummy" omegafix_stub.in >> ${t}.in
-    echo '  /' >> ${t}.in
-#xxdiff ${t}${Stage}_old.in ${t}.in
-    mv ${t}.in ${t}${Stage}.in
   end
 endif
 
@@ -1286,15 +1269,8 @@ EOF
 
 if ( $netfrc == 0 ) then
     echo "applying netfrc=0 to Equi and Prod"
-    foreach Stage ( Equi Prod )  
-        cat ${t}${Stage}.in |\
-        awk -v netfrc=$netfrc '$1~/^&/{section=substr($1,2)}\
-          NF==1 && $1=="/" && section=="cntrl"{\
-          print prev,"/";\
-          print " &ewald";\
-          print "  netfrc=" netfrc ",";}\
-         {prev=$0;print}' |\
-        cat >! ${t}.in
+    foreach Stage ( Equi Prod )
+        mdin_edit.awk -v set="ewald:netfrc=$netfrc" ${t}${Stage}.in >! ${t}.in
         if( $debug ) diff ${t}${Stage}.in ${t}.in
         mv ${t}.in ${t}${Stage}.in
     end

@@ -3078,7 +3078,7 @@ skipchir:
 
 # adjust temp for unrestrained atoms
 if ( "$thermostat" != "" ) then
-  set prevtemp = `awk -F "=" '/temp0/{print $2+0}' ${laStage}.in | tail -n 1`
+  set prevtemp = `mdin_edit.awk -v get=cntrl:temp0 ${laStage}.in | awk '{print $1+0}'`
   echo "previous temperature setting was: $prevtemp"
   if("$prevtemp" == "0") set prevtemp = "$thermostat"
 
@@ -3136,114 +3136,22 @@ if( "$prod_ns_ramp" != "none" ) then
 endif
 
 echo "temperature = $temperature"
-echo $temperature $gamma_ln |\
-cat - ${Stage}.in |\
-awk 'NR==1{temp=$1;gamma_ln=$2;next} \
-  {space=substr($0,1,index($0,$1)-1)}\
-  / temp0/{split($1,w,"=");print space w[1] "=" temp ",";next}\
-  # set thermostat \
-  / gamma_ln=/{split($1,w,"=");print space w[1] "=" gamma_ln ",";next}\
-  {print}' |\
-cat >! tempfile.in
+set mdset = "cntrl:temp0=$temperature"
+if( "$gamma_ln" != "" ) set mdset = "${mdset},gamma_ln=$gamma_ln"
+mdin_edit.awk -v set="$mdset" ${Stage}.in >! tempfile.in
+if( $status ) then
+  set BAD = "mdin_edit.awk could not edit ${Stage}.in (temp0)"
+  goto exit
+endif
 mv tempfile.in ${Stage}.in
 
 if( ! $barostat ) then
- cat ${Stage}.in |\
- awk '{space=substr($0,1,index($0,$1)-1);split($1,w,"=");esc=" "$NF;if(esc!=" /")esc=""}\
-  / ntb=/{print space "ntb=1,ntp=0," esc;next}\
-  {print}' |\
- cat >! tempfile.in
+ mdin_edit.awk -v set="cntrl:ntb=1,ntp=0" -v unset="cntrl:barostat,taup" ${Stage}.in >! tempfile.in
  mv tempfile.in ${Stage}.in
 endif
 
-set nsnb = `head -n 100 ${Stage}.in | awk -F "=" '/ nsnb=/{print $2+0;exit}'`
-if( "$nsnb" == "" ) set nsnb = 0
-echo "equi_ns = $equi_ns"
-echo $equi_ns $equi_dt $align_nstlim $nsnb $equi_gamma |\
-cat - ${Stage}.in |\
-awk 'NR==1{ns=$1;dt=$2;align_nstlim=$3;nsnb=$4+0;equi_gamma=$5+0;\
-    if(dt<1e-6)dt=1e-6;\
-    nstlim=int(ns*1000/dt);\
-    if(align_nstlim>nstlim)align_nstlim=nstlim; \
-    if(align_nstlim)nstlim=align_nstlim;next} \
-  {space=substr($0,1,index($0,$1)-1);split($1,w,"=");esc=" "$NF;if(esc!=" /")esc=""}\
-  # shorter time step \
-  / dt=/{print space w[1] "=" dt "," esc;next}\
-  # turn off shake \
-#  / ntf=2/{print space "ntf=1 ," esc;next}\
-#  / ntc=2/{print space "ntc=1 ," esc;next}\
-  # nonbond updates every cycle \
-#  ! nsnb && / cut=/{print space "nsnb=1," esc}\
-  # just a few cycles \
-  / nstlim=/{print space w[1] "=" nstlim "," esc;next}\
-  / ntpr=| ntwr=/{print space w[1] "=" nstlim "," esc;next}\
-  / ntwx=/{print space w[1] "=" 0 "," esc;next}\
-  # heavy thermostat \
-  / gamma_ln=/ && equi_gamma{print space w[1] "=" equi_gamma "," esc;next}\
-  {print}' |\
-cat >! equi.in
-
-# additional settling step at 1/10 speed
-echo $equi_ns $equi_dt $align_nstlim $nsnb $equi_gamma $settle_slowdown |\
-cat - equi.in |\
-awk 'NR==1{ns=$1;dt=$2;align_nstlim=$3;nsnb=$4+0;gamma=$5+0;slowdown=$6;\
-    dt=dt/slowdown;\
-    ns=ns/slowdown/slowdown;\
-    gamma=gamma*slowdown;\
-    if(dt<1e-6)dt=1e-6;\
-    nstlim=int(ns*1000/dt);\
-    if(align_nstlim>nstlim)align_nstlim=nstlim; \
-    if(align_nstlim)nstlim=align_nstlim;next} \
-  {space=substr($0,1,index($0,$1)-1);split($1,w,"=");esc=" "$NF;if(esc!=" /")esc=""}\
-  # shorter time step \
-  / dt=/{print space w[1] "=" dt "," esc;next}\
-  # turn off shake \
-#  / ntf=2/{print space "ntf=1 ," esc;next}\
-#  / ntc=2/{print space "ntc=1 ," esc;next}\
-  # nonbond updates every cycle \
-  ! nsnb && / cut=/{print space "nsnb=1," esc}\
-  # just a few cycles \
-  / nstlim=/{print space w[1] "=" nstlim "," esc;next}\
-  / ntpr=| ntwr=/{print space w[1] "=" nstlim "," esc;next}\
-  / ntwx=/{print space w[1] "=" 0 "," esc;next}\
-  # heavy thermostat \
-  / gamma_ln=/ && equi_gamma{print space w[1] "=" equi_gamma "," esc;next}\
-  {print}' |\
-cat >! settle.in
-
-echo $barometer_cycles 0.0005 |\
-cat - ${Stage}.in |\
-awk 'NR==1{n=$1;dt=$2;next}\
-  {space=substr($0,1,index($0,$1)-1);split($1,w,"=");esc=" "$NF;if(esc!=" /")esc=""}\
-# just a few cycles \
-/ nstlim=/{print space w[1] "=" n "," esc;next}\
-/ dt=/{print space w[1] "=" dt "," esc;next}\
-/ ntpr=/{print space w[1] "=" n/10 "," esc;next}\
-/ ntwx=| ntwr=| ntr=/{print space w[1] "=" 0 "," esc;next}\
-/ ntb=/{print space "ntb=2,ntp=1,barostat=1,taup=99999999999," esc;next}\
-/     Specific /{exit}\
-/ restraint|wt type=|DISANG|LISTIN=POUT|dummy |nmropt=1/{\
-   if(esc != "") print esc;\
-   next}\
-{print}' |\
-cat >! barometer.in
-
-echo "prod_ns = $prod_ns"
-echo $prod_ns $dt $write_ps |\
-cat - ${Stage}.in |\
-awk 'NR==1{prod=$1;dt=$2+0;write=$3+0;if(dt<1e-6)dt=0.002;\
-     nstlim=int(prod*1000/dt);\
-     ntwx=int(write/dt);next} \
-  {space=substr($0,1,index($0,$1)-1);split($1,w,"=");}\
-  / nstlim=/{print space w[1] "=" nstlim ",";next}\
-  / ntpr=/{print space w[1] "=" ntwx ",";next}\
-  / ntwx=/{;print space w[1] "=" ntwx ",";next}\
-  / ntwr=/{print space w[1] "=" ntwx ",";next}\
-  / dt=/{print space w[1] "=" dt ",";next}\
-  {print}' |\
-cat >! tempfile.in
-mv tempfile.in ${Stage}.in
-set ntwx = `awk -F "=" '/ ntwx=/{print $2+0;exit}' ${Stage}.in`
+# chiral/omega restraints and netfrc go into ${Stage}.in first, so that equi.in and settle.in (made from it next)
+# carry them too: the settle stage is where a hot start can flip a strained peptide
 
 if(-e chir_omega.rst) then
   echo "adjusting chiral/omega weights in chir_omega.rst : $chiral_weight $omega_weight"
@@ -3261,61 +3169,91 @@ if(-e chir_omega.rst) then
 endif
 
 
-set disang = `grep DISANG ${Stage}.in | wc -l`
-if( ! $disang && ( $omega_weight != 0 || $chiral_weight != 0 ) && -e chir_omega.rst) then
+# chiral / trans-omega restraints (chir_omega.rst, weights set above) on or off.  mdin_edit.awk puts nmropt=1 in
+# &cntrl and  &wt type='END' / DISANG=chir_omega.rst / &dummy  after the namelists, ahead of the group input.  (The
+# line-pattern edit used before 2026-12-08 needed a bare "/" closing &cntrl; leap2amber.com writes "ntr=1, /", so
+# these restraints, including the automatic cis-peptide ramp, never reached pmemd.)
+set nmrw = `echo $omega_weight $chiral_weight | awk '{print ($1+0!=0 || $2+0!=0)}'`
+if( $nmrw && -e chir_omega.rst ) then
   echo "applying DISANG restraints"
-
-  cat ${Stage}.in |\
-  awk '$1~/^&/{section=substr($1,2)}\
-    NF==1 && $1=="/" && section=="cntrl"{\
-    print "  nmropt=1, /";\
-    print "&wt type=\047END\047 /";\
-    print "DISANG=chir_omega.rst";\
-    print " &dummy  i=1, ";}\
-   {print}' |\
-  cat >! tempfile.in
-  if( $debug ) diff ${Stage}.in tempfile.in
+  mdin_edit.awk -v disang=chir_omega.rst ${Stage}.in >! tempfile.in
+  if( $status ) then
+    set BAD = "mdin_edit.awk could not edit ${Stage}.in (DISANG on)"
+    goto exit
+  endif
   mv tempfile.in ${Stage}.in
-endif
-if( $disang && "$omega_weight" == "0" && "$chiral_weight" == "0" ) then
+else if( `grep -c DISANG ${Stage}.in` ) then
   echo "removing chiral/omega restraints"
-
-  egrep -v "dummy|DISANG|LISTIN=PO|wt type=|nmropt" ${Stage}.in >! tempfile.in
-  if( $debug ) diff ${Stage}.in tempfile.in
+  mdin_edit.awk -v disang=none ${Stage}.in >! tempfile.in
   mv tempfile.in ${Stage}.in
 endif
 
 
-set netfrc_set = `grep netfrc ${Stage}.in | wc -l`
-if( ! $netfrc_set && "$netfrc" != "1" ) then
+set netfrc_set = `mdin_edit.awk -v get=ewald:netfrc ${Stage}.in`
+if( "$netfrc_set" == "" && "$netfrc" != "1" ) then
   echo "applying netfrc=$netfrc to stabilize run with weak restarints"
-
-  cat ${Stage}.in |\
-  awk -v netfrc=$netfrc '$1~/^&/{section=substr($1,2)}\
-    NF==1 && $1=="/" && section=="cntrl"{\
-    print prev,"/";\
-    print " &ewald";\
-    print "  netfrc=" netfrc ",";}\
-   {prev=$0;print}' |\
-  cat >! tempfile.in
-  if( $debug ) diff ${Stage}.in tempfile.in
+  mdin_edit.awk -v set="ewald:netfrc=$netfrc" ${Stage}.in >! tempfile.in
   mv tempfile.in ${Stage}.in
 endif
+
+
+set nsnb = `mdin_edit.awk -v get=cntrl:nsnb ${Stage}.in | awk '{print $1+0}'`
+if( "$nsnb" == "" ) set nsnb = 0
+echo "equi_ns = $equi_ns"
+# equilibration: shorter step (equi_dt), equi_ns long (or align_nstlim steps), no frames, optional heavier thermostat
+set ev = `echo $equi_ns $equi_dt $align_nstlim | awk '{dt=$2;if(dt<1e-6)dt=1e-6;n=int($1*1000/dt);a=$3+0;if(a>n)a=n;if(a)n=a;print dt,n}'`
+set mdset = "cntrl:dt=$ev[1],nstlim=$ev[2],ntpr=$ev[2],ntwr=$ev[2],ntwx=0"
+if( `echo $equi_gamma | awk '{print ($1+0!=0)}'` ) set mdset = "${mdset},gamma_ln=$equi_gamma"
+mdin_edit.awk -v set="$mdset" ${Stage}.in >! equi.in
+if( $status ) then
+  set BAD = "mdin_edit.awk could not edit ${Stage}.in (equi.in)"
+  goto exit
+endif
+
+# additional settling step at 1/settle_slowdown the time step, 1/slowdown^2 the time, nonbond updates every step
+set sv = `echo $equi_ns $equi_dt $align_nstlim $settle_slowdown | awk '{dt=$2/$4;ns=$1/$4/$4;if(dt<1e-6)dt=1e-6;n=int(ns*1000/dt);a=$3+0;if(a>n)a=n;if(a)n=a;print dt,n}'`
+set mdset = "cntrl:dt=$sv[1],nstlim=$sv[2],ntpr=$sv[2],ntwr=$sv[2],ntwx=0"
+if( $nsnb == 0 ) set mdset = "${mdset},nsnb=1"
+mdin_edit.awk -v set="$mdset" equi.in >! settle.in
+if( $status ) then
+  set BAD = "mdin_edit.awk could not edit equi.in (settle.in)"
+  goto exit
+endif
+
+# barometer probe: a few NPT steps, no restraints of any kind
+set bn = `echo $barometer_cycles | awk '{n=int($1);p=int(n/10);if(p<1)p=1;print n,p}'`
+mdin_edit.awk -v set="cntrl:nstlim=$bn[1],dt=0.0005,ntpr=$bn[2],ntwx=0,ntwr=0,ntr=0,ntb=2,ntp=1,barostat=1,taup=99999999999" \
+   -v unset="cntrl:restraintmask,restraint_wt,nmropt" -v disang=none -v groups=0 ${Stage}.in >! barometer.in
+if( $status ) then
+  set BAD = "mdin_edit.awk could not edit ${Stage}.in (barometer.in)"
+  goto exit
+endif
+
+echo "prod_ns = $prod_ns"
+set pv = `echo $prod_ns $dt $write_ps | awk '{dt=$2+0;if(dt<1e-6)dt=0.002;print dt,int($1*1000/dt),int($3/dt)}'`
+mdin_edit.awk -v set="cntrl:nstlim=$pv[2],ntpr=$pv[3],ntwx=$pv[3],ntwr=$pv[3],dt=$pv[1]" ${Stage}.in >! tempfile.in
+if( $status ) then
+  set BAD = "mdin_edit.awk could not edit ${Stage}.in (production)"
+  goto exit
+endif
+mv tempfile.in ${Stage}.in
+set ntwx = `mdin_edit.awk -v get=cntrl:ntwx ${Stage}.in | awk '{print $1+0}'`
+
 
 
 
 # make input file for re-alignmnent sub-run
-echo $prod_ns $dt $align_nstlim |\
-cat - ${Stage}.in |\
-awk 'NR==1{nstlim=int($1/$2*1000);align_nstlim=$3;\
-    if(align_nstlim>nstlim)align_nstlim=nstlim;\
-    if(align_nstlim)nstlim=align_nstlim;next}\
-  /=/{space=substr($0,1,index($0,$1)-1);split($1,w,"=");\
-   value=w[2]+0;if(value>nstlim)value=nstlim}\
-  / nstlim=/{print space w[1] "=" nstlim ",";next}\
-  / ntpr=| ntwr=/{print space w[1] "=" value ",";next}\
-  {print}' |\
-cat >! ${Stage}_i.in
+set nsti = `echo $prod_ns $dt $align_nstlim | awk '{n=int($1/$2*1000);a=$3+0;if(a>n)a=n;if(a)n=a;print n}'`
+set mdset = "cntrl:nstlim=$nsti"
+foreach key ( ntpr ntwr )
+  set v = `mdin_edit.awk -v get=cntrl:$key ${Stage}.in | awk -v n=$nsti '{v=$1+0;if(v>n)v=n;print v}'`
+  if( "$v" != "" ) set mdset = "${mdset},${key}=$v"
+end
+mdin_edit.awk -v set="$mdset" ${Stage}.in >! ${Stage}_i.in
+if( $status ) then
+  set BAD = "mdin_edit.awk could not edit ${Stage}.in (sub-run)"
+  goto exit
+endif
 sync ${Stage}_i.in
 
 
@@ -3405,9 +3343,9 @@ set subruns = `echo $nstlim0 $align_nstlim | awk '$2>0{print int($1/$2)}'`
 if( "$subruns" == "" || "$subruns" == "0" ) set subruns = 1
 
 # see if we are aggretating ncfiles or rst7 files
-set nstlimi = `head -n 1000 ${Stage}_i.in | awk -F "=" '/ nstlim=/{print $2+0}'`
-set ntwxi = `head -n 1000 ${Stage}_i.in | awk -F "=" '/ ntwx=/{print $2+0}'`
-set ntwri = `head -n 1000 ${Stage}_i.in | awk -F "=" '/ ntwr=/{print $2+0}'`
+set nstlimi = `mdin_edit.awk -v get=cntrl:nstlim ${Stage}_i.in | awk '{print $1+0}'`
+set ntwxi = `mdin_edit.awk -v get=cntrl:ntwx ${Stage}_i.in | awk '{print $1+0}'`
+set ntwri = `mdin_edit.awk -v get=cntrl:ntwr ${Stage}_i.in | awk '{print $1+0}'`
 set ext = rst7 ; if( $ntwxi < $nstlimi ) set ext = nc
 echo -n "" >! ${t}trajin.txt
 
