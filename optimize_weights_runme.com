@@ -288,6 +288,9 @@ set teleport_itr = 1
 set teleport_waters = 10
 set teleport_weight = 5
 set teleport_mindist = 2.0
+# a teleported water must clear N/O by this, C/S/Cl by the next (heavy atoms; H need 1.6 A)
+set teleport_polar_mindist = 2.5
+set teleport_nonpolar_mindist = 3.0
 set teleport_minrho = 2.0
 # periodically add or remove waters, depending on pressure and void size
 set hydrate_itr = 1
@@ -2203,6 +2206,7 @@ water_teleport_runme.com ${laStage}.rst7 maxmoves=$teleport_waters \
   teleport_goals.pdb notthese=active_restraints.pdb \
   mtzfile=cootme.mtz \
   mindist=$teleport_mindist \
+  polar_mindist=$teleport_polar_mindist nonpolar_mindist=$teleport_nonpolar_mindist \
   minrho=$teleport_minrho \
   teleportee=trapped_waters.pdb \
   debug=$debug minimize=0 energycheck=0 >> teleport_${itr}.log 

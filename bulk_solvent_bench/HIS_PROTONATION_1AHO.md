@@ -1,4 +1,4 @@
-# His protonation in 1aho: best guess as of 2026-11-28
+# His protonation in 1aho: best guess as of 2026-12-09
 
 Two lines of evidence, each with its own blind spots:
 
@@ -27,6 +27,17 @@ when ND1 carries no H (HIE64; 2-3 copies of 4); with HID64 it is pushed away at 
 density worse than water (+20 whole-cell, +0.7 point R), so MD does not support NH4+ there. The same-salt controls
 confirm that His54 strain comes from its charge, not the counter-acetates, and HIE64 beats HID64 at every salt
 concentration (0.17-1.36 M). Best guess unchanged; the X-ray HD1 peak still decides His64 (analysis 3 below).
+
+**New since 1 Dec (final; details in the last MD section below):** about 50 more runs, under six restraint schemes
+(deposited refpoints with three weight rules, 22-altloc refpoints, best.pdb partner refpoints) and with ions placed at
+both His64 nitrogens. In every scheme HID64 carries 1.5-5 times the His64 NE2 strain of HIE64 (1.2-2.1 vs 0.0-1.25,
+summed over the 4 copies), and ensemble R-free never separates the tautomers (gaps 0.000-0.006, below the 0.008-0.010
+spread between replicates). Where the alt-B copies get their own His64 partner refpoints (phenix split or best.pdb
+A/B), HIE64 strain goes to zero (0.00-0.05) and HID64 strain does not (1.98). Neither cation (NH4+ at HOH27, facing NE2) nor anion (acetate at
+HOH58, facing ND1) rescues HID64: the one good NH4+ run did not replicate. Charging His54 in 1-2 copies does not
+help with HIE64 either. So the conflict stands: MD consistently wants an H on His64 NE2, the X-ray says it is absent.
+For MD the better default is `DE` (HID54 / HIE64); the crystal best guess stays HID64 until the refinement-side tests
+(analyses 2-3) are done.
 
 ## His54
 
@@ -317,7 +328,7 @@ So in MD, HIE64 is best in every combination tried, and the alt-B extra strain (
 protonation effect. X-ray still reads HID64 (HE2 absent). Every flipped-ring state puts an H (HE1) on the deposited
 NE2 direction too, so a ring flip cannot reconcile the two [inferred].
 
-**Next (launched 2026-11-30 from 13:54, `amide/setup_s68_his1130.sh`):**
+**Launched 2026-11-30 from 13:54** (`amide/setup_s68_his1130.sh`; results in the next section):
 - `QE_u`, `ME_u`: His+54 in 1 or 2 of 4 copies (pH 6.8 partial charge) with HIE64. QD_u / MD_u did this with HID64.
 - `DD_n27`: HID64 with NH4+ on crystal water HOH27, 3.03 A from His64 NE2. An NH4+ there can donate to the
   unprotonated NE2 of HID64, the X-ray state; `DE_n27` (HIE64, NH4+ facing NE2-H) is the control. The earlier
@@ -327,6 +338,84 @@ NE2 direction too, so a ring flip cannot reconcile the two [inferred].
   CZ is among the most-challenged atoms. One acetate O on the site, the rest oriented by a clash scan
   (`amide/place_acy58.py`); the 4 acetates farthest from protein moved, salt unchanged, net 0.
 
+
+## Ions, His⁺54, partner refpoints and weight rules: final results (2026-12-01 to 12-09)
+
+Measures as before: His64 NE2 restraint energy (w·d²) per copy, itr 101-199 (`amide/his64_copy.py`; tables
+`amide/his64_copy_1201_scratch_101-199.txt`, `his64_copy_rf_101-199.txt`, `his64_copy_rt_101-199.txt`), and ensemble
+R against Fobs, itr 175-199, as fractions (`amide/refmaps/fobs_R.py`; `fobsR_1201.txt`, `fobsR_multi.txt`,
+`fobsR_rt_175-199.txt`, `fobsR_rf_175-199.txt`, `fobsR_rf3_175-199.txt`). "Sum" is NE2 over the 4 copies; "A / B" is
+the mean over the alt-A and alt-B copies. Replicate pairs differ by up to 0.010 in R-free and up to 0.9 in the sum.
+
+**1. Ions at the His64 nitrogens do not rescue HID64** [measured].
+
+| run | change from `DD` (HID54 / HID64) | NE2 A / B | sum | R-free |
+|---|---|---|---|---|
+| `DD` / `DD_r2` | – | 0.36 / 0.69, 0.27 / 0.34 | 2.10 / 1.21 | 0.248 / 0.240 |
+| `DD_n27` / `DD_n27_r2` | NH4+ on HOH27 (3.03 Å from NE2) | 0.22 / 0.66, 0.38 / 0.49 | 1.75 / 1.75 | 0.231 / 0.241 |
+| `DD_a58` | acetate on HOH58 (3.12 Å from ND1, 3.04 Å from Arg62 NH2) | 0.07 / 1.04 | 2.20 | 0.242 |
+| `DD_a58o` | the same, acetate restrained to its own placed points | 0.77 / 0.95 | 3.44 | 0.241 |
+| `DD_n27a58o` | both ions | 0.94 / 0.45 | 2.77 | 0.245 |
+| `DE_n27` (HIE64 control) | NH4+ on HOH27, facing NE2-H | 0.00 / 0.43 | 0.86 | 0.234 |
+| `DE` / `DE_r2` (HIE64) | – | 0.02 / 0.35, 0.01 / 0.61 | 0.75 / 1.25 | 0.2345 / 0.2347 |
+
+- `DD_n27`'s R-free 0.231 (best of its round) was luck: the replicate scores 0.241, and neither run lowers the
+  His64 strain below `DD`'s range.
+- The acetate's apparent relief of the alt-A copies in `DD_a58` (0.07) came with its methyl restrained to water
+  sites; once the acetate had its own points (`DD_a58o`) the His64 strain came back (0.77) and R did not move.
+
+**2. A partial charge on His54 does not help with HIE64 either** [measured]. `QE_u` (His⁺54 in 1 copy of 4) R-free
+0.240, sum 0.90; `ME_u` (2 of 4) 0.243, sum 0.69; against `DE` 0.2345. Keep His54 neutral in MD.
+
+**3. His⁺64** (final, itr 175-199) [measured]: `DZr_u` (His⁺ in alt A) 0.236, `DZ_u` (His⁺ in alt B) 0.239,
+`DP_u` (His⁺ everywhere) 0.243; sums 1.49 / 1.20 / 1.32. Not ruled out by R, but never better than HIE64, and in the
+alt-A copies His⁺ costs 0.10-0.40 against HIE's 0.00-0.02.
+
+**4. Alt-B partner refpoints remove the alt-B strain only for HIE64** [measured]. The deposited model has no alt-B
+position for His64 or Asn11; refining 1aho with them split puts His64 B 0.55 Å from A along the direction the MD
+pulls (phenix.refine split test, 2026-12-01: R-free 0.1575 vs 0.1580, so R cannot confirm it). Given partner points:
+
+| run | refpoints | NE2 A / B | sum | R-free |
+|---|---|---|---|---|
+| `DE_hb` (HIE64) | deposited + phenix His64/Asn11 alt B | 0.00 / 0.00 | 0.00 | 0.238 |
+| `DE_best` / `DE_best_r2` (HIE64) | best.pdb, all A/B | 0.00 / 0.01, 0.01 / 0.02 | 0.03 / 0.05 | 0.247 / 0.245 |
+| `DD_n27_best` (HID64 + NH4+) | best.pdb, all A/B | 0.56 / 0.43 | 1.98 | 0.249 |
+| `DE_bestBBAA` (HIE64) | best.pdb, one letter per copy | 0.29 / 0.14 | 0.85 | 0.235 |
+| `DD_n27_bestBBAA` (HID64 + NH4+) | best.pdb, one letter per copy | 0.40 / 0.38 | 1.55 | 0.230 |
+
+- With partners available, HIE64 is strain-free in every copy; HID64 stays at 0.4-0.6 per copy in both conformers.
+  This is the cleanest form of the MD preference: the alt-B confound is gone and HID64 is still strained.
+- R does not follow the strain: the all-A/B best.pdb refpoints cost about 1 point of R-free whatever the tautomer
+  (attributed to repick hopping between dense refpoints, not to His64).
+
+**5. The preference survives every restraint scheme** [measured]. Same builds, four tautomer arms (`DE`, `DD`, `EE`,
+`ED`), mean His64 NE2 sum and mean R-free per scheme:
+
+| scheme | HIE64 runs: NE2 sum | HIE64 R-free | HID64 runs: NE2 sum | HID64 R-free |
+|---|---|---|---|---|
+| deposited refpoints, original weight rule (`DE`, `DE_r2`, `EE` / `DD`, `DD_r2`, `ED`) | 0.99 (0.75-1.25) | 0.2352 | 1.53 (1.21-2.10) | 0.2407 |
+| reltol 0.5, σ ratio (`*_rt5`, `DE_rt4`) | 0.80 (0.68-1.10) | 0.2352 | 1.69 (1.35-1.91) | 0.2316 |
+| reltol 0.2, fraction (`*_rf2`) | 0.80 (0.55-1.17) | 0.2342 | 1.61 (1.24-1.98) | 0.2346 |
+| reltol 0.3, fraction (`*_rf3`, run 2026-12-07/08) | 0.73 (0.49-0.96) | 0.2259 | 1.79 (1.57-1.94) | 0.2286 |
+| 22-altloc refpoints (`*_multi`) | 0.33 (0.14-0.57) | 0.2549 | 1.57 (1.22-1.78) | 0.2566 |
+
+- HID64 costs 0.5-1.2 more per cell than HIE64 in every scheme, about 0.15-0.3 per copy.
+- R-free favours HIE64 in four schemes and HID64 in one, by 0.000-0.006: within replicate scatter every time.
+- The weight-rule changes (reltol) lowered R-free by about 0.01 overall (rf3 grid 0.2273 vs control grid 0.2379)
+  without changing the tautomer contrast.
+- His⁺54 with HID64 on 22-altloc refpoints (`PD_multi`) is the most strained His64 of all (3.77).
+
+**Reading [inferred].**
+- The MD signal for HIE64 is consistent, replicated and independent of restraint scheme, refpoint set, salt and
+  nearby ions. It is small (w·d² 0.15-0.3 per copy, below the strongest restraints in every run) and R cannot
+  see it.
+- The X-ray signal for HID64 is direct but rests on one H at 0.96 Å.
+- Things that could reconcile them, none tested yet: a ff19SB/OPC bias at this His (the ring sits against the
+  C-terminal amide and Tyr49 OH), a water or cation network around NE2 that MD does not reproduce, or an H that is
+  present but disordered (refinement-side analysis 2). Analysis 3 below (which side of ND1/HOH51 holds the H) and a
+  His64 HE2 occupancy scan are the decisive refinement tests.
+- Practical: use HID54 / HIE64 (`DE`) for MD of 1aho; report HID64 as the crystallographic best guess with the MD
+  dissent noted.
 
 ## Difference-density analyses not yet done (refinement side)
 
@@ -367,4 +456,7 @@ The MD Fo-Fc maps are too noisy for H, so these need the refinement models.
   - `nh4_site.py` (NH4+ and water distances to His64 ND1 / Tyr42 O per iteration); tables
     `nh4_site_final_DE_n.txt`, `nh4_site_final_DD_n.txt` (itr 101-199), `nh4_site_s68_n.txt` (interim);
   - `his_chi_nc.py`, `his_neighbours_md.py`, `release_stats.py`, `his_fofc.py`.
+- **Runs since 2026-12-01:** ion, His⁺ and best.pdb runs in `/scratch/jamesh/projects/amber/1aho_hurry_test` (read
+  only since 2026-12-07); `*_rf2`, `*_rf3` and later in `/home2/jamesh/projects/amber/1aho_hurry_test`. Setup:
+  `amide/setup_s68_his1130.sh`, `place_acy58.py`, `queue_1201.sh`, `queue_1202c.sh`, `queue_1207.sh`.
 - **Joint doc:** `MD_BULK_SOLVENT_JOINT.md` has the run-by-run detail.

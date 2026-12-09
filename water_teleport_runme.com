@@ -14,7 +14,12 @@ set teleportee = ""
 
 set maxmoves = 10
 set minrho = 0
+# clearance a goal point needs from the current system's atoms (2026-12-09: was mindist to the nearest atom, H included,
+# which let a water land 2.2 A from an Arg CZ next to an H at 2.09 A, and the next MD stage start at 336 K)
 set mindist = 2.0
+set polar_mindist = 2.5
+set nonpolar_mindist = 3.0
+set h_mindist = 1.6
 
 set minimize = 1
 set energycheck = 1
@@ -186,12 +191,25 @@ endif
 cat ${t}hy36.pdb ${t}input_refpoints.pdb |\
 cat  >> ${t}gemmime.pdb
 gemmi contact -d 4 --sort --ignore=3 ${t}gemmime.pdb >! ${t}gemmiclash.log
+# clearance of each goal point: mindist + min over its neighbours of (distance - what that neighbour needs):
+# N or O polar_mindist (an H bond), C S Cl etc. nonpolar_mindist, H h_mindist, metal ions mindist; extra points ignored.
+# A goal is open when its clearance > mindist, i.e. it clears every neighbour; the value also ranks the goals below.
 grep "HOH z" ${t}gemmiclash.log |\
-awk -v debug=$debug 'debug>1{print $0,"DEBUG IN"}\
-  {seg2=substr($0,31);\
-   resid=substr(seg2,index(seg2,"HOH z")+5,8);\
-   print resid "|  " $NF+0,"DIST";}' |\
-awk '! seen[$1]{print;++seen[$1]}' |\
+awk -v debug=$debug -v mindist=$mindist -v polar=$polar_mindist -v nonpolar=$nonpolar_mindist -v hmin=$h_mindist '\
+  debug>1{print $0,"DEBUG IN"}\
+  {seg1=substr($0,1,30);seg2=substr($0,31);\
+   if(index(seg2,"HOH z")){g=seg2;p=seg1}else{g=seg1;p=seg2}\
+   resid=substr(g,index(g,"HOH z")+5,8);\
+   split(p,w," ");name=toupper(w[1]);resn=toupper(w[2]);d=$NF+0;\
+   el=name;sub(/^[0-9]+/,"",el)}\
+  el~/^(EP|LP)/{next}\
+  {req=nonpolar;\
+   if(el~/^H/) req=hmin;\
+   else if(resn~/^(NA|K|MG|CA|ZN|LI|MN|FE|CO|NI|CU|CD|SR|CS|RB|BA)[+0-9]*$/) req=mindist;\
+   else if(el~/^[NO]/) req=polar;\
+   c=d-req+mindist;\
+   if(!(resid in best) || c<best[resid]){best[resid]=c;why[resid]=name " " resn " " d}}\
+  END{for(r in best){print r "|  " best[r],"DIST";if(debug)print r,"nearest",why[r] > "/dev/stderr"}}' |\
 cat - ${t}input_refpoints.pdb |\
 awk '$NF=="DIST"{resid=$1;dist[resid]=$3;next}\
  ! /^ATOM|^HETAT/{next}\
@@ -211,7 +229,7 @@ cat - ${t}open_refpoints.pdb >! ${t}open_refpoints_c1.pdb
 check_map_sites.com ${t}open_refpoints_c1.pdb $mtzfile mtzlabel=$mtzlabel scale=sigma |\
 awk 'NF==1 && ($1+0)==$1{print "Map value:",$1}' >! ${t}map_values_ref.log
 
-echo "looking for locations with rho>$minrho and >$mindist A to nearest neighbor"
+echo "looking for locations with rho>$minrho and clear of all neighbours (N,O $polar_mindist C,S $nonpolar_mindist H $h_mindist A)"
 cat ${t}map_values_ref.log ${t}open_refpoints.pdb |\
 awk '/Map value:/{++n;rho[n]=$NF;next}\
   /^CRYST/{print;next}\
@@ -241,7 +259,8 @@ egrep "^ATOM|^HETAT" ${t}vacant_refpoints.pdb >> ${t}candidate_refpoints.pdb
 set clashes = 1
 while ( $clashes ) 
 
-gemmi contact -d $mindist ${t}candidate_refpoints.pdb >! ${t}gemmi.log
+# two new waters need an H-bond distance between them too
+gemmi contact -d $polar_mindist ${t}candidate_refpoints.pdb >! ${t}gemmi.log
 grep "HOH z" ${t}gemmi.log |\
 awk -v debug=$debug 'debug>1{print $0,"DEBUG IN"}\
   {resid1=substr($0,index($0,"HOH z")+5,8);\
