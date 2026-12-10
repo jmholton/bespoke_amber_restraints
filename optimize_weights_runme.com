@@ -203,6 +203,12 @@ set reltol = 0.2
 # the same choice for the B-factor update (Bfac_update_diffmap.com, its own map: cootme.mtz with Bfac_fft_B)
 set Bfac_halfrho = auto
 # apply an overall scale factor to all weights every round (held at 1 while max_mult_ramp is still ramping)
+# This is the only thing that finds restraints that are NOT needed: the difference map can say "this atom needs
+# more restraint" (misfit) but never "this one is redundant" (a restraint holding its atom in its density has zero
+# misfit, multiplier 1).  At 1 the weights only grow or hold (1aho 2026-12-09: 78-90% of multipliers exactly 1, and
+# raising reltol only raised the active count).  Below 1 every weight decays and the map must push back: with
+# max_mult=2 a weight holds where |misfit|/threshold >= (ln(1/s)/ln 2)^(1/5), i.e. 0.43 at 0.99, 0.69 at 0.95,
+# 0.79 at 0.9, so reltol and weight_scaledown together set how much misfit buys a restraint.
 set weight_scaledown = 1
 # apply a different scale factor to negative peaks
 set weight_negscaledown = 0.95
