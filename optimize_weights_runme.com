@@ -209,13 +209,18 @@ set Bfac_halfrho = auto
 # raising reltol only raised the active count).  Below 1 every weight decays and the map must push back: with
 # max_mult=2 a weight holds where |misfit|/threshold >= (ln(1/s)/ln 2)^(1/5), i.e. 0.43 at 0.99, 0.69 at 0.95,
 # 0.79 at 0.9, so reltol and weight_scaledown together set how much misfit buys a restraint.
-set weight_scaledown = 1
+# Default 0.99 (2026-12-12): 1aho itr 300-400 from a converged sd=1 run, 0.99 with weight_power 1.1 took active
+# protein restraints 1100 -> 319 at map CC 0.921 -> 0.917; 0.95 and 0.9 cost more density fit per restraint dropped.
+set weight_scaledown = 0.99
 # apply a different scale factor to negative peaks
 set weight_negscaledown = 0.95
 # raise small weights to a power to drive them toward zero (1 = off).  Above 1 this is a trap: with the
 # restraint file's 2-decimal B column, a weight that gets small enough can never grow back, even at max_mult
-# every iteration (1.1 with kT=0.57 pins everything below B~0.07 at the 0.01 floor)
-set weight_power = 1
+# every iteration (1.1 with kT=0.57 pins everything below B~0.07 at the 0.01 floor).  The trap points (amber weight
+# 0.0003 at 1.1, 0.009 at 1.2, 0.0006/0.0011 at kTmult 2/4) sit at or below the default cutoff_weight, so they drop out
+# anyway.  Default 1.1 (2026-12-12, with weight_scaledown 0.99): 1aho 1077 -> 319 active protein restraints vs
+# power 1, CC 0.920 -> 0.917; 1.2 gave 255 at CC 0.911, kTmult 2 187 at 0.910, kTmult 4 97 at 0.896.
+set weight_power = 1.1
 # criterion for a weak weight (multiples of kT)
 set weight_power_kTmult = 1
 # scale factor for converting "B factors" in restraint file to amber weights

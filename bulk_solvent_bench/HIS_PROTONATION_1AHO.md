@@ -1,4 +1,4 @@
-# His protonation in 1aho: best guess as of 2026-12-09
+# His protonation in 1aho: best guess as of 2026-12-11
 
 Two lines of evidence, each with its own blind spots:
 
@@ -14,8 +14,8 @@ Two lines of evidence, each with its own blind spots:
 
 | | ring orientation | C-terminus | tautomer | confidence |
 |---|---|---|---|---|
-| **His54** | M (χ2 about −100°) | – | **HD1 present; HE2 partial**: a HID / His⁺ mixture, mostly HID | orientation firm; HD1 firm; HE2 weak |
-| **His64** | one orientation (χ2 about +60°) | **amide** | **HID** (HE2 absent); HD1 possibly partial | amide firm; HE2 absent firm in X-ray, contested by MD |
+| **His54** | M (χ2 about −100°) | – | **HD1 present; HE2 0.3-1** (HID / His⁺; the value depends on the bulk-solvent model) | orientation firm; HD1 firm; HE2 model-dependent |
+| **His64** | one orientation (χ2 about +60°) | **amide** | **HID**: HD1 1.01 ± 0.35, HE2 −0.05 ± 0.42 (occupancy scans, 2026-12-10) | amide firm; HID about 3σ in the best model, contested by MD |
 
 For MD the best single choice is **HID54 / HID64 (`DD`)**. It keeps every firm X-ray result: HD1 on both His, no
 HE2 on His64, M ring. It drops only the weakest one, His54 HE2 at 1.2 null sd. It also avoids the one large MD
@@ -38,6 +38,13 @@ HOH58, facing ND1) rescues HID64: the one good NH4+ run did not replicate. Charg
 help with HIE64 either. So the conflict stands: MD consistently wants an H on His64 NE2, the X-ray says it is absent.
 For MD the better default is `DE` (HID54 / HIE64); the crystal best guess stays HID64 until the refinement-side tests
 (analyses 2-3) are done.
+
+**New since 9 Dec (refinement-side tests, 2026-12-10; section "Refinement-side H tests" below):** occupancy scans in the
+best model (R-free 0.103) put His64 HD1 at 1.01 ± 0.35 and HE2 at −0.05 ± 0.42, so **His64 is HID** at about 3σ;
+HIE64 is 2.5-2.9σ off on each H. His54 HE2 scans to 0.95 ± 0.32 in that model but about 0.3 in the flat-mask
+deposited model; the frozen bulk-solvent part holds −2.3 H at that site, more than the signal, so His54 HE2 stays
+open. The H between His64 ND1 and HOH51 fits neither water+HID nor NH4+ + HIE cleanly. R-free does not separate any
+of it (0.1026-0.1029). So the X-ray now says HID64 directly, and MD still prefers HIE64.
 
 ## His54
 
@@ -417,28 +424,83 @@ pulls (phenix.refine split test, 2026-12-01: R-free 0.1575 vs 0.1580, so R canno
 - Practical: use HID54 / HIE64 (`DE`) for MD of 1aho; report HID64 as the crystallographic best guess with the MD
   dissent noted.
 
-## Difference-density analyses not yet done (refinement side)
+## Refinement-side H tests (2026-12-10)
 
-The MD Fo-Fc maps are too noisy for H, so these need the refinement models.
+`/home2/jamesh/projects/his_tautomer_2026-12-10/` (`summary.txt`; `mkarms.py`, `hfit.py`; method from the 25 Nov
+`his_omit.py`). Each arm is refined with phenix 2.2, and difference density is then fitted at each H site with H
+templates. Fractions are in units of one H.
 
-1. **His54 HE2 occupancy.** Scan or refine HE2 occupancy (0-1) in the M model (`bsfflip_Mmix`) and find where the
-   residual crosses the zero point. This sets the HID : His⁺ ratio directly. MD can only mix by copy (1, 2 or 4 of 4).
-2. **His64 HD1: partial or mobile.** Run the same scan for His64 HD1, plus a refined H B. That separates "0.6 of an H"
-   from "a full H with a larger B".
-3. **Which side holds the H between His64 ND1 and HOH51.** Now the deciding test: the MD says NH4+ can sit on HOH51
-   only if ND1 has no H.
-   - HID64 with water puts the H at the HD1 site, 0.86 Å from ND1.
-   - HIE64 with NH4+ puts it about 1.0 Å from HOH51, about 2.0 Å from ND1. That is near best_so_far's partial "waters"
-     at 1.93 and 2.39 Å.
-   - The two sites are about 1.1 Å apart, separable at 0.96 Å. Fit both H templates jointly in the refined omit.
-   - Also test the other H of a water vs an NH4+ on HOH51 (2 vs 4 H, tetrahedral).
+- **bsf:** the 25 Nov best_so_far carry-forward (`bsfflip_Mmix_001.pdb`).
+  - 16 altlocs; His54 M ring His⁺; His64 HID with the 105.2° NE2 edits.
+  - Frozen Fpart solvent; R 0.081 / 0.103.
+  - Unit 0.326 (MnoH refined omit).
+- **dep:** deposited 1AHO.
+  - Single conformer; 129 full waters; HID54 / HID64.
+  - Flat mask; R 0.154 / 0.165.
+  - Unit 0.458 (amide median).
+
+The original analysis plan and its outcomes:
+
+1. **His54 HE2 occupancy.**
+   - In bsf, with the M ring and HD1 full, the residual crosses zero at **f = 0.95 ± 0.32**. The fit is linear: rms
+     misfit 0.03, slope −1.49.
+   - In dep (flat mask), HE2 is about 0.3: +0.25 in the omit and −0.75 when modelled at full.
+   - The two disagree. In bsf the frozen solvent part already holds −2.3 H at HE2, which is larger than the +1.4
+     signal, so the bsf value is conditional on that solvent model.
+   - HD1 is unambiguous in both families. In the dep omit it is +3.6, with a best B multiplier of 1.5.
+2. **His64 HD1 and HE2.** In bsf both scans are linear (rms misfit 0.02):
+   - **HD1 crosses zero at f = 1.01 ± 0.35**, with HE2 absent;
+   - **HE2 crosses zero at f = −0.05 ± 0.42**, with HD1 full.
+
+   So His64 is HID. HIE would need HD1 0 and HE2 1, which are 2.9σ and 2.5σ away. The solvent part at these sites is
+   −1.2 (HD1) and −0.9 (HE2), smaller than the signal.
+
+   dep cannot make this call. Its omit shows HD1 +1.7 and HE2 +2.2, and with both modelled it still leaves +0.9 and +1.1:
+   a floor from the single conformer, not H content.
+
+   B profiles of the omitted HD1 favour a large B (m 6) in bsf and m 2 in dep. "Partial versus mobile" is therefore not
+   settled, but the scans give full occupancy.
+3. **His64 ND1 / HOH51.**
+   - Templates were fitted jointly: HD1; an H 0.89 Å from the HOH51 water toward ND1; H's toward Tyr42 O, Cys63 O,
+     HOH124 and HOH119; plus local nulls.
+   - The two pictures predict different (HD1, H toward ND1) pairs: water + HID gives (1, 0); NH4⁺ + HIE gives (0, 1).
+   - The data give about (1, 0.8). With HD1 omitted: bsf +0.94 / +0.77, `bsf_w1_omit` +1.07 / +0.96. With HD1 modelled
+     (bsf base) the pair is −0.43 / +0.81.
+   - O–ND1 is short in bsf (2.66 Å), and the two sites are only about 0.9 Å apart on one line. The joint fit probably
+     splits one peak, so neither picture is confirmed.
+   - The H's toward Cys63 O and HOH124 come out negative (−1.1 to −2.1), so the extra two NH4⁺ H's are not seen.
+   - The `bsf_w1_hd1` arm went unstable (water B 64, +11 at the H toward ND1); disregard it.
 4. **Chloride.**
-   - No anomalous test is possible: the deposited data (`1aho-sf.cif`) are merged F only, measured at 0.92 Å.
-   - Instead, refine HOH51, HOH58 and the other strong waters as partial Cl⁻ against water, and compare occupancy, B and
-     the residual.
-5. **Ring angles refined free.** Refine the His ring angles with their restraints relaxed (large sigma). At 0.96 Å
-   the angle at each N (105° unprotonated vs 109° protonated) may be measurable. The 105.2° edits refined back to
-   107.1°, so the data have something to say.
+   - Twelve strong water sites refined as Cl⁻ reach occupancy 0.39-0.58: about a water's worth of electrons, so no
+     evidence for Cl⁻.
+   - The HOH58 site is flat with either a water or a half Cl⁻ (−0.0 to −0.3 map sd).
+   - With nothing modelled at HOH58, the flat-mask arms show +8.8 map sd there, so something is there and a water
+     fits it.
+5. **Ring angles refined free.** The ND1 − NE2 angle difference (protonated N about 109°, unprotonated about 105°):
+
+   | | His64 | His54 |
+   |---|---|---|
+   | bsf, restraints relaxed | +0.5 ± 0.8° | +0.6° |
+   | dep, restraints relaxed | +0.8° | +1.7° |
+   | HID-restrained | +1.5° | – |
+   | HIE-restrained | −0.2° | – |
+
+   The free values lean slightly toward HID but are not decisive. The Trp38 NE1 control stays at 108.9-109.1°.
+
+**R-free** is flat across all tautomer arms: 0.1026-0.1029 in bsf and 0.1646-0.1661 in dep. A single half-occupancy
+water at HOH51 (`bsf_w1_omit`, occupancy 0.48) gives 0.1016.
+
+**Reading.**
+- **His64 HID** is now a direct X-ray result at about 3σ in the best model. The bulk-solvent bias at His64 is smaller
+  than the signal.
+- **His54 HE2** remains open and depends on the solvent model, somewhere between 0.3 and 1. It needs a scan with the
+  solvent part re-fitted (or a flat mask) on the multi-conformer model.
+- **For MD,** HID64 is the crystal answer. MD strains it more than HIE64 (1.2-2.1 vs 0.0-1.25), which under the
+  minimal-restraint goal is a cost to be measured rather than a vote for HIE.
+  - The weight_scaledown runs give a first look. At weight_scaledown 0.99, itr 300, DD_rf3 (HID64) holds map CC 0.921
+    with about 1080 active restraints, against about 1185 for DE_rf3 (HIE64).
+  - DD started lower (1154 vs 1286 at itr 200), so this is suggestive only.
+- His⁺54 has been run in MD only as a strain test, not under weight_scaledown.
 
 ## Sources
 
@@ -459,4 +521,6 @@ The MD Fo-Fc maps are too noisy for H, so these need the refinement models.
 - **Runs since 2026-12-01:** ion, His⁺ and best.pdb runs in `/scratch/jamesh/projects/amber/1aho_hurry_test` (read
   only since 2026-12-07); `*_rf2`, `*_rf3` and later in `/home2/jamesh/projects/amber/1aho_hurry_test`. Setup:
   `amide/setup_s68_his1130.sh`, `place_acy58.py`, `queue_1201.sh`, `queue_1202c.sh`, `queue_1207.sh`.
+- **Refinement-side H tests (2026-12-10):** `/home2/jamesh/projects/his_tautomer_2026-12-10/summary.txt`, `rfree.txt`,
+  `fits/`; start models and settings `starts/`, `mkarms.py`; fitting `hfit.py`, `collect.py`.
 - **Joint doc:** `MD_BULK_SOLVENT_JOINT.md` has the run-by-run detail.
