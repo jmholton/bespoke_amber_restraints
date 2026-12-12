@@ -7,14 +7,14 @@ records each test in date order. Scripts and runs are under `water_models/` (her
 
 ## Lineage of the phenix_user_solvent example bulk-solvent map
 
-`~/projects/phenix_user_solvent/example/solvent_Fpart.mtz` (Fpart/PHIpart), traced 2026-10-31.
+`$SOLVENT_EXAMPLE/solvent_Fpart.mtz` (Fpart/PHIpart), traced 2026-10-31.
 Every link below was checked numerically, not just by file name or date. The scripts used for the checks are in
 `water_models/lineage/` (here).
 
 ### Summary
 
 - The example map is, shell for shell, essentially the solvent-only average of one 100 ns AMBER run from July
-  2019: `~/projects/amber/1aho_test/j5w8760/RestAll.nc`. The complex correlation with that 2019 map is 0.96-0.999
+  2019: `$AMBER_PROJECTS/1aho_test/j5w8760/RestAll.nc`. The complex correlation with that 2019 map is 0.96-0.999
   in every resolution shell. Everything that happened afterwards was rescaling plus one round of squish density
   editing.
 - The 2019 map (`j5w8760/solvent_RestAll.map`, 1 Aug 2019) used all 500 frames (100 ns) of `RestAll.nc`. Re-running
@@ -28,7 +28,7 @@ Every link below was checked numerically, not just by file name or date. The scr
 | # | file | date | relation to the step above it | check |
 |---|---|---|---|---|
 | 0 | `phenix_user_solvent/example/solvent_Fpart.mtz` | 2026-04-22 | (the example) | |
-| 1 | `~/projects/amber.old/1aho_refine/best_Rfree/phenix_usersolvent/solvent_Fpart.mtz` | 2026-04-22 17:09 | byte-identical copy; also identical to the Fpart columns of `example/refme.mtz` | md5 |
+| 1 | `amber.old/1aho_refine/best_Rfree/phenix_usersolvent/solvent_Fpart.mtz` | 2026-04-22 17:09 | byte-identical copy; also identical to the Fpart columns of `example/refme.mtz` | md5 |
 | 2 | `best_Rfree/longrun/squish25/refme_scaled_450.mtz`, column Fpart (`_500` is the same) | 2026-03-24 | the example = this column (= 1.0078 x Fpart of `squish25/refme250.mtz`) | max diff 0.005 e, identical MTZ history |
 | 3 | `squish25/refme1.mtz` (Fpart = squish25 start, Fpart2 = squish increment 1) | 2026-03-04 | example = 1.0151 x start + 1.016 x exp(-14.5 s^2/4) x increment 1 | residual rms 0.0005 of 21.2 |
 | 4 | `best_Rfree/longrun/refme.mtz` | 2025-12-23 (written by `longrun/notes.com`), unchanged to 2026-03-03 | squish25 start = 0.0665 x exp(-9.75 s^2/4) x Fpart of `best_Rfree/thisone_small.mtz` (`cad ... scale file 2 0.0666, 9.5757`); untouched through 1280 refmac cycles | residual 0.1% |
@@ -367,8 +367,8 @@ bulk_solvent clone (it has the water extra-point B fix), then refined against th
 
 ## Long bespoke runs as solvent maps (2026-11-03, example model, octamus1)
 
-Source: candidates from `/home2/jamesh/projects/amber/6c2r_AMPPNP/claude/solvent_candidates.txt`. These are
-1aho_hurry_test runs of the bespoke workflow under `/scratch/jamesh/projects/amber/1aho_hurry_test/<run>/`: 0.5-ns
+Source: candidates from `$AMBER_PROJECTS/6c2r_AMPPNP/claude/solvent_candidates.txt`. These are
+1aho_hurry_test runs of the bespoke workflow under `$AMBER_WORK/1aho_hurry_test/<run>/`: 0.5-ns
 `amber_N.nc` iterations of 25 frames, on the crystal frame.
 
 **Method** (`water_models/hurry/`):
@@ -661,24 +661,23 @@ conformers at 1/6 each, R-free 0.0725.
   - So MD and flat finish within 0.002 of each other, with mixed sign. The dry-model MD lead was water the rebuild had
     not yet placed.
 
-## Overnight water-building queue from /scratch (2026-11-05)
+## Overnight water-building queue from local scratch (2026-11-05)
 
 `water_models/waterbuild/unbuilt_maps.txt` lists the 93 maps never water-built on octamus1 (every `hl_*` map, w1, n1,
-the 2019 map and now w3/w10/flat10 are done). They run in seven priority batches from
-`/scratch/jamesh/projects/amber/waterbuild` (`queue.sh`; `touch stop` there halts it before the next batch;
-`results.txt`, mirrored to `/petabyte/jamesh/waterbuild/`), because /home, and with it `/programs`, was due to go down
-that night.
+the 2019 map and now w3/w10/flat10 are done). They run in seven priority batches from a
+staging directory on local scratch (`queue.sh`; `touch stop` there halts it before the next batch; `results.txt`,
+copied to a backup disk), because the shared home disk, and with it the program tree, was due to go down that night.
 
 - `setup_scratch.sh` makes the scratch test from the bench's scripts by sed (paths only). phenix-2.2-6143 is a copy of
-  the /home install (the `/petabyte/home/programs` copy predated its Aug 26 changes); ccp4 is a 42 MB subset (the
+  the original install (a partly synced copy of the program tree predated its Aug 26 changes); ccp4 is a 42 MB subset (the
   seven programs add_waters.com and pick.com call, their libraries, `lib/data`).
-- What it took to keep everything off /home: the copy's `phenix_bin` links pointed at `/programs/.../bin` (relinked
+- What it took to keep everything off the home disk: the copy's `phenix_bin` links pointed at `/programs/.../bin` (relinked
   relative), `phenix_env` named `/programs` (rewritten), libtbx's environment pickle stored the build path (rewritten
   in the copy, original kept), and OpenSSL reads its compiled-in config (`OPENSSL_CONF` set).
-- `CCP4_SCR` must stay `/tmp/jamesh`: with a longer scratch path pick.com found 79 "unique" peaks instead of 51 and
-  add_waters.com placed the same waters in a different order. With `/tmp/jamesh` it reproduces an earlier round's
-  `new.pdb` byte for byte, and strace shows no file access outside /scratch and the system.
-- **Control:** batch 1 carries `ctl_afstd`, the hl_afstd map again. It reproduced the /home install exactly, per
+- `CCP4_SCR` must stay short (`/tmp/$USER`): with a longer scratch path pick.com found 79 "unique" peaks instead of 51 and
+  add_waters.com placed the same waters in a different order. With the short path it reproduces an earlier round's
+  `new.pdb` byte for byte, and strace shows no file access outside the staging directory and the system.
+- **Control:** batch 1 carries `ctl_afstd`, the hl_afstd map again. It reproduced the original install exactly, per
   start, at every stage: 0.1205 / 0.1089 / 0.1066 / 0.1067.
 - **Run:** the power was to go off that night, before one batch an hour could get past batch 3.
   - At 20:53 batches 2-7 (78 maps, 156 refinements) started at once with `queue_rest.sh`, one `hurry_chain.csh` per
@@ -765,6 +764,6 @@ each other at 0.92-0.97 in every shell, whatever the water model.
   split (`occ_split.py`).
 - `water_models/example_check/`: the example-protocol refinements (`ex_*`, `exocc_*`). `md2019_map.mtz` is the pure
   2019 MD map as FPART/PHIPART.
-- 2019 sources: `~/projects/amber/1aho_test/` (`allmapme.com`, `md2map_multi.com`, `md2map.com`,
+- 2019 sources: `$AMBER_PROJECTS/1aho_test/` (`allmapme.com`, `md2map_multi.com`, `md2map.com`,
   `rerefine_expanded8/setup_mtz_notes.com`, `expand_solvent_notes.com`, `j5w8760/setup.com`,
   `j5w8760/runme_Rest.com`).

@@ -426,7 +426,7 @@ pulls (phenix.refine split test, 2026-12-01: R-free 0.1575 vs 0.1580, so R canno
 
 ## Refinement-side H tests (2026-12-10)
 
-`/home2/jamesh/projects/his_tautomer_2026-12-10/` (`summary.txt`; `mkarms.py`, `hfit.py`; method from the 25 Nov
+`his_tautomer_2026-12-10/` in the author's project tree (`summary.txt`; `mkarms.py`, `hfit.py`; method from the 25 Nov
 `his_omit.py`). Each arm is refined with phenix 2.2, and difference density is then fitted at each H site with H
 templates. Fractions are in units of one H.
 
@@ -507,20 +507,20 @@ water at HOH51 (`bsf_w1_omit`, occupancy 0.48) gives 0.1016.
 - **X-ray:** refinement session report of 2026-11-25 (`his_omit.py`; `his_omit_gb3.txt`, `his_omit_bsf*.txt`,
   `flip_{P,M,X}*.txt`, `flip_Mmix.txt`; bl831 `maperror_protmodel_2026-11-25/bsfhis`, `bsfflip`). Null sd is in units
   of one H after refinement.
-- **MD runs:** `/scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_<arm>`.
+- **MD runs:** `$AMBER_WORK/1aho_hurry_test/ff19_opc_s68_<arm>`.
   - All runs: b5sd1 settings, code_391d233, `min_align_weight=0`, uniform B 5, 200 itr, scored over itr 101-199.
   - Builds: `amide/setup_s68_builds.sh`, `setup_s68_flip.sh`, `setup_s68_more.sh`, `setup_s68_samesalt.sh`,
     `setup_salt_series.sh`.
-- **MD measures** (in `/scratch/jamesh/projects/amber/amide/`, mirrored in bespoke_amber_restraints
+- **MD measures** (in `$AMBER_WORK/amide/`, copied to
   `bulk_solvent_bench/amide/`):
   - `worst_restraints.py`; tables `worst_restraints_s68_16arms_101-199.txt`, `worst_restraints_final13_101-199.txt`
     (`worst_restraints_interim_101-121.txt` superseded);
   - `nh4_site.py` (NH4+ and water distances to His64 ND1 / Tyr42 O per iteration); tables
     `nh4_site_final_DE_n.txt`, `nh4_site_final_DD_n.txt` (itr 101-199), `nh4_site_s68_n.txt` (interim);
   - `his_chi_nc.py`, `his_neighbours_md.py`, `release_stats.py`, `his_fofc.py`.
-- **Runs since 2026-12-01:** ion, His⁺ and best.pdb runs in `/scratch/jamesh/projects/amber/1aho_hurry_test` (read
-  only since 2026-12-07); `*_rf2`, `*_rf3` and later in `/home2/jamesh/projects/amber/1aho_hurry_test`. Setup:
+- **Runs since 2026-12-01:** ion, His⁺ and best.pdb runs in `$AMBER_WORK/1aho_hurry_test` (read
+  only since 2026-12-07); `*_rf2`, `*_rf3` and later in `$AMBER_PROJECTS/1aho_hurry_test`. Setup:
   `amide/setup_s68_his1130.sh`, `place_acy58.py`, `queue_1201.sh`, `queue_1202c.sh`, `queue_1207.sh`.
-- **Refinement-side H tests (2026-12-10):** `/home2/jamesh/projects/his_tautomer_2026-12-10/summary.txt`, `rfree.txt`,
+- **Refinement-side H tests (2026-12-10):** `his_tautomer_2026-12-10/summary.txt`, `rfree.txt`,
   `fits/`; start models and settings `starts/`, `mkarms.py`; fitting `hfit.py`, `collect.py`.
 - **Joint doc:** `MD_BULK_SOLVENT_JOINT.md` has the run-by-run detail.

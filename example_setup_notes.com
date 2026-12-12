@@ -27,7 +27,7 @@ if(-e user_settings.sourceme) source user_settings.sourceme
 set pwd = `pwd`
 set pdir = $pwd
 set pdir = `dirname $0`
-#set pdir = ~/projects/amber/1aho_refine
+#set pdir = /path/to/bespoke_amber_restraints
 set t = tempfile
 set path = ( $pdir $path )
 source /programs/amber22/amber.csh
@@ -188,7 +188,7 @@ cd ..
 
 # use phenix quantum interface to estimate HIS protonations
 # see HIS_protonation_QM_runme.com
-cp ~/projects/his_flips/${pdbid}/HIS_votes.txt HIS_votes.txt 
+cp starter_kit/HIS_votes.txt HIS_votes.txt   # or the HIS_votes.txt HIS_protonation_QM_runme.com wrote
 awk '! seen[$1,$NF]{string[$1]=string[$1]" "$NF;++seen[$1,$NF]}\
   END{for(r in string)print r,string[r]}' HIS_votes.txt |\
 sort -g |\

@@ -2,8 +2,8 @@
 
 What the `PRESS` that pmemd prints means in this workflow, and how far to trust it. All tests were run in
 November 2026 on 1aho, with pmemd.cuda_SPFP from Amber22 and production settings: 287 K, Langevin (`gamma_ln=1`), `cut=9`,
-SHAKE on H, `netfrc=0`, OPC water. The scripts and their outputs are in
-`/home2/jamesh/projects/amber/bulk_solvent/water_models/pressure_test/`, and the summaries are the `*_summary.txt` files there.
+SHAKE on H, `netfrc=0`, OPC water. The scripts are in `bulk_solvent_bench/water_models/pressure_test/`, and the
+summaries of their outputs are the `*_summary.txt` files there.
 
 ## Summary
 

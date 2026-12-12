@@ -146,7 +146,7 @@ measures (Fo-Fc and restraint weights at the ring atoms, waters at each ring N) 
 orientation (χ2 −79 to −119°) and found best_so_far's χ2 > 0 altlocs mislabelled. Every 2026 MD build starts from the
 1aho model's single conformer, which is M (χ2 −110°), and the ring never flips in the MD (all 4 copies, PD and EE,
 itr 1-107: χ2 −99 to −104° on average, no frame > 0). His64 stays in its one orientation (χ2 about +62°).
-(`amide/his_chi.py`, `amide/his_chi_nc.py`; `amide/` is `/scratch/jamesh/projects/amber/amide`, copied to
+(`amide/his_chi.py`, `amide/his_chi_nc.py`; `amide/` is `$AMBER_WORK/amide`, copied to
 bespoke_amber_restraints `bulk_solvent_bench/amide/`.)
 
 ### Controls (launched 2026-11-25 21:43, voltron)

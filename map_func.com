@@ -748,7 +748,7 @@ int main(int argc, char** argv)
         case YN: printf("YN\\n"); break;
     }
 /*
-awk '/func = / && \$NF !~ /}/{print substr(\$NF,1,length(\$NF)-1);}' ~/projects/bin_stuff/float_func.c |\\
+awk '/func = / && \$NF !~ /}/{print substr(\$NF,1,length(\$NF)-1);}' float_func.c |\\
  sort -u | awk '{ print "\\tcase "\$1": printf(\\""\$1"\\\\n\\"); break;"}'
 */
 

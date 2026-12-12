@@ -1,8 +1,9 @@
 # 1aho restraint weights, B factors and map probes (November 2026)
 
 Findings from the restraint-weight and B-factor runs on 1aho, 4-24 November 2026, written for anyone building
-solvent systems or bulk-solvent maps with this repo. Runs are under `/scratch/jamesh/projects/amber/1aho_hurry_test/`
-(names `ff19_opc_*`), analysis tools under `/scratch/jamesh/projects/amber/tools_b5/`.
+solvent systems or bulk-solvent maps with this repo. The runs (names `ff19_opc_*`) and analysis tools were in the
+author's run tree (`1aho_hurry_test/` and `tools_b5/`), which is not part of the repo; `bulk_solvent_bench/amide/`
+holds copies of the scripts.
 
 ## What changed in the code that affects solvent builds
 
@@ -214,15 +215,14 @@ C and O template coordinates). Scripts: `amide/salt068_base.csh`, `setup_s68_bui
   1.70 at sd 0.99 and max_mult 2. Because of the 5th power, max_mult moves it little; scaledown and halfrho move it
   more.
 
-## Site environment after the November 2026 outage
+## Program environment
 
-- /home is now petabyte:/petabyte/home, and /programs (-> /home/programs) is its copy of the program tree, still being
-  synced: `/programs/phenix` points at phenix-1.21, and its phenix-2.2-6143 is the Aug 12 install where the complete
-  pre-outage tree, /data/home/programs, has the Aug 26 one. /data is mounted on octamus1, voltron, graphics2 and bl831.
-- So take programs from /data/home/programs: source `/home2/jamesh/projects/amber/bulk_solvent/programs.sourceme`
-  (tcsh) or `programs.sh` (bash), which set up amber22, phenix 2.2 and ccp4 9 from `$PROGRAMS` (default
-  /data/home/programs; it works around the setup files' hard-coded /programs) and then source the site
-  `compute_settings.sourceme` for the MD engines. The 1aho wrappers `run_2s2r.csh` and `run_local.csh` do.
+- Check which phenix you are running: a partly synced copy of a program tree had `phenix` pointing at phenix-1.21 and
+  an older build of phenix-2.2-6143 than the original tree, and the two do not give the same refinements.
+- To take every program from one tree, source `bulk_solvent_bench/programs.sourceme` (tcsh) or `programs.sh` (bash),
+  which set up amber22, phenix 2.2 and ccp4 9 from `$PROGRAMS` (default /programs; it works around setup files that
+  hard-code their install prefix) and then source the site `compute_settings.sourceme` for the MD engines. The 1aho
+  wrappers `run_2s2r.csh` and `run_local.csh` do.
 - cpptraj 7.12.6 (`$PROGRAMS/cpptraj/7.12.6`) is needed for ff19SB topology strips; Amber22's own cpptraj drops the
   CMAP terms.
 - optimize_weights stopped making progress on the 1aho runs after the outage: pmemd's timing line

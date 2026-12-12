@@ -1,8 +1,9 @@
 # 1aho His / C-terminus / salt test scripts (2026-11-24 to 29)
 
-Copies of the scripts in `/scratch/jamesh/projects/amber/amide/` that `WEIGHTS_AND_B.md` and
-`../MD_BULK_SOLVENT_JOINT.md` cite. They hard-code that site's paths (`1aho_hurry_test`, `run_local.csh`, the Amber and
-CCP4 installs) and are kept as the record of how each run was built, launched and scored, not as portable tools.
+Copies of the scripts in the author's `$AMBER_WORK/amide/` that `WEIGHTS_AND_B.md` and
+`../MD_BULK_SOLVENT_JOINT.md` cite. They expect that tree's layout (`$AMBER_WORK/1aho_hurry_test`, `run_local.csh`, the
+Amber and CCP4 installs; see the bulk_solvent_bench settings in `compute_settings.sourceme.template`) and are kept as
+the record of how each run was built, launched and scored, not as portable tools.
 
 | script | what |
 |---|---|

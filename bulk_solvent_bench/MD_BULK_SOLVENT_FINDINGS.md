@@ -18,13 +18,13 @@ A summary of the findings. The tests, tables and methods behind every number are
     up to 0.001.
   - So differences under ~0.002 mean nothing.
 - **Programs:** since 2026-11-24 the scripts take amber, phenix and ccp4 from `programs.sourceme` / `programs.sh`
-  (`$PROGRAMS`, default `/data/home/programs`). The af_std map and its refinement reproduce exactly from that tree.
+  (`$PROGRAMS`, default `/programs`). The af_std map and its refinement reproduce exactly from the original tree.
 
 ## The runs, by name
 
 Unless stated, a 200-iteration run's map is iterations 101-200, every 5th, 5 frames each: 100 frames over its last
 50 ns, rendered at uniform B 10. All the `1aho_hurry_test` runs are single-cell (4 copies) runs of the bespoke
-`optimize_weights` workflow, 0.5 ns per iteration, under `/scratch/jamesh/projects/amber/1aho_hurry_test/<run>/`.
+`optimize_weights` workflow, 0.5 ns per iteration, under `$AMBER_WORK/1aho_hurry_test/<run>/`.
 
 | name | what it is |
 |---|---|
@@ -211,12 +211,12 @@ Each of these is worth about 0.002 or less once water is built.
   - cpptraj before V7.00.0 drops CMAP when stripping a topology. longcalm, af_std and g_s005_hie ran without the
     ff19SB backbone CMAP for that reason; the 2s2r runs have it.
   - `cpptraj_strip` (`$PROGRAMS/cpptraj/7.12.6`) avoids it.
-- **`CCP4_SCR` must stay short (`/tmp/jamesh`).** With a longer path, pick.com found different peaks and add_waters.com
+- **`CCP4_SCR` must stay short (`/tmp/$USER`).** With a longer path, pick.com found different peaks and add_waters.com
   placed waters in a different order.
 - **Free sets differ between the two test datasets.** The example's `refme.mtz` and the deposited-model
   `refme_small.mtz` carry different free sets (overlap at chance level). Compare R-free within one protocol only.
-- **The `/petabyte/home/programs` phenix is a stale copy.** It is the Aug 12 install; `/data/home/programs` has the
-  Aug 26 install. octamus1, voltron and bl831 all mount `/data`.
+- **A partly synced copy of the program tree carried a stale phenix.** It was the Aug 12 install of phenix-2.2-6143;
+  the original tree had the Aug 26 one. Check which build a run used before comparing it with another.
 
 ## What is not known
 
@@ -250,9 +250,9 @@ in today's pipeline.
   (`render_frames.py`, `make_map.csh`, `bfac_map.csh`), map sets (`sets.txt`), chains (`*_chain.sh`, `alchain.sh`),
   `rfree_table.sh`, `restraint_census.py`, `cc_shells.py`.
 - `water_models/addwater/`: the add_waters.com copy and `rounds_close.csh`.
-- `water_models/waterbuild/`: the 76-map overnight queue and `results.txt` (mirrored in `/petabyte/jamesh/waterbuild/`).
+- `water_models/waterbuild/`: the 76-map overnight queue and `results.txt`.
 - `water_models/example_check/`: refinement scripts and maps (`md2019_map.mtz` = the pure 2019 map).
 - `test_7kr0/`: the 7KR0 ensemble test.
 - `programs.sourceme` (tcsh) and `programs.sh` (bash): the program tree the scripts use.
-- MD runs: `/scratch/jamesh/projects/amber/1aho_hurry_test/<run>/` (octamus1); run lineage in
-  `/home2/jamesh/projects/amber/6c2r_AMPPNP/claude/solvent_candidates.txt`.
+- MD runs: `$AMBER_WORK/1aho_hurry_test/<run>/` (run on octamus1; not in the repo); run lineage in
+  `6c2r_AMPPNP/claude/solvent_candidates.txt` of the author's project tree.
