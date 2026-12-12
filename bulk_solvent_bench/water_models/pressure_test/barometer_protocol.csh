@@ -5,12 +5,19 @@
 # 1) 1aho cell, w1_100ns prod_10..prod_100 -> barometer_protocol/xtal_<seg>_<4|1>.out
 # 2) the calib/ OPC box (true pressure +103 bar at its volume) at dt 0.5, 1, 2 fs, 50 ps each
 #    -> barometer_protocol/water_<dt fs>_<4|1>.out
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns
-set W = /home2/jamesh/projects/amber/bulk_solvent/water_models/pressure_test/calib
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/pressure_test/barometer_protocol
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan/w1_100ns
+set W = $BENCH/water_models/pressure_test/calib
+set D = $BENCH/water_models/pressure_test/barometer_protocol
 if( ! -d $D ) mkdir $D
 cd $D
-source /home2/jamesh/projects/amber/bulk_solvent/compute_settings.sourceme >& /dev/null
+if (-e $BENCH/compute_settings.sourceme) then
+  source $BENCH/compute_settings.sourceme >& /dev/null
+endif
 echo "#! /bin/tcsh -f" >! inner.csh
 foreach i ( 10 20 30 40 50 60 70 80 90 100 )
   foreach p ( 4 1 )

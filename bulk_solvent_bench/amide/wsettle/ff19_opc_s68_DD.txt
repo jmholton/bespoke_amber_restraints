@@ -1,4 +1,4 @@
-# /scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_DD
+# 1aho_hurry_test/ff19_opc_s68_DD
 # itr  n  medW  | vs prev: on/off frac>1.3x med|lnr| | lag25: frac>1.3x med|lnr| signed | lag100: frac>1.3x med|lnr| signed
     1 2000  79.000  |                  |                      |                    
     6 1349  81.680  | 161 0.040 0.003  |                      |                    

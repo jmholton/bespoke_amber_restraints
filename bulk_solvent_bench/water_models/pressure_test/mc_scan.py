@@ -1,7 +1,10 @@
 # true pressure of each scan run's restrained cell from the Monte Carlo barostat (mc_scan.csh) vs what production's
 # ntp=4 reported (pressure_vs_seg.txt, prod_1 and prod_2).  usage: python mc_scan.py   (in pressure_test/)
 import re
-S = "/home2/jamesh/projects/amber/bulk_solvent/water_models/scan/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+S = BENCH + "/water_models/scan/"
 V0 = 56230.713
 def vols(fn):
     v, t = [], []

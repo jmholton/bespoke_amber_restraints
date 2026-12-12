@@ -3,10 +3,16 @@
 # all-atom restraints at the nearest centroid at k 1 (run_local.csh's build, verbatim), then the same leap2amber call
 # as every 2s2r build.  Code: code_noh (as build_2s2r_amide); software from programs.sourceme, MD through the SITE
 # compute settings (SLURM).   usage: build_s68.csh build_dir
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?AMBER_WORK) setenv AMBER_WORK "$cwd"
 set d = $1
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme
+source $BENCH/programs.sourceme
 setenv OMP_NUM_THREADS 4
-set path = ( /scratch/jamesh/projects/amber/1aho_hurry_test/code_noh $path )
+set path = ( $AMBER_WORK/1aho_hurry_test/code_noh $path )
 cd $d
 echo "build $d on `hostname -s`: `tr '\n' ';' < protonation.txt` `date`"
 cp ../centroids/centroids_in_density.pdb all_possible_refpoints.pdb

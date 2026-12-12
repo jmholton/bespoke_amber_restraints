@@ -3,11 +3,18 @@
 # the pressure pmemd reports for identical coordinates and velocities, restraints on vs off, and through the
 # production code path (ntp=4) vs isotropic Berendsen with taup 1e11 (ntp=1): 2 steps from each restart, step 1
 # read.  Frames: w1_100ns prod_10..prod_100 and prod_1, prod_2 of six scan runs -> decomp/<run>_<seg>_<variant>.out
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/pressure_test/decomp
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan
+set D = $BENCH/water_models/pressure_test/decomp
 mkdir -p $D
 cd $D
-source /home2/jamesh/projects/amber/bulk_solvent/compute_settings.sourceme >& /dev/null
+if (-e $BENCH/compute_settings.sourceme) then
+  source $BENCH/compute_settings.sourceme >& /dev/null
+endif
 set frames = ()
 foreach i ( 10 20 30 40 50 60 70 80 90 100 )
   set frames = ( $frames w1_100ns+prod_$i )

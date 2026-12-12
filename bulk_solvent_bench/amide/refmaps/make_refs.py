@@ -9,7 +9,9 @@ R-free 0.0940; MSANDER_48COPY_BEST.md).  Output columns Fref PHIref (what optimi
                           negative amplitude flips the phase by 180; observed work reflections only
 usage: ccp4-python make_refs.py   (writes into this directory)"""
 import os, numpy as np, gemmi
-src = '/scratch/jamesh/projects/amber/ensemble_select/pca/refine/alt48/alt48_001.mtz'
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_WORK = os.environ.get("AMBER_WORK") or os.getcwd()
+src = AMBER_WORK + '/ensemble_select/pca/refine/alt48/alt48_001.mtz'
 out = os.path.dirname(os.path.abspath(__file__))
 m = gemmi.read_mtz_file(src)
 hkl = np.array(m.make_miller_array())

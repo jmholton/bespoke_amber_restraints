@@ -1,9 +1,14 @@
 #! /bin/tcsh -f
 # usage: windows_driver.csh   (on bl831)
 # follows w1_100ns production: as each window's last segment finishes, its solvent map (window_map.csh on
-# octamus1), then for the "r" windows the example refinement from 2 jiggled starts (as eval.csh) with tag
+# $MAPHOST if set, e.g. octamus1), then for the "r" windows the example refinement from 2 jiggled starts (as eval.csh) with tag
 # scan_win<first>_<last>; "c" windows are only for map correlations (window_cc.py).  1_2 is the w1 map itself.
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan
 set D = $S/w1_100ns
 set X = $S/../example_check
 set windows = ( 1_1_r 1_2_c 1_4_r 1_8_r 1_10_c 11_12_r 1_16_r 11_20_c 21_30_c 31_32_r 1_32_r 31_40_c 41_50_c \
@@ -25,7 +30,14 @@ foreach w ( $windows )
     endif
     sleep 120
   end
-  if( ! -e $D/windows/map_${first}_${last}.mtz ) ssh octamus1 $S/window_map.csh $first $last
+  # window maps run here, or on $MAPHOST (a host sharing this disk, e.g. one with more cores) if that is set
+  if( ! -e $D/windows/map_${first}_${last}.mtz ) then
+    if( $?MAPHOST ) then
+      ssh $MAPHOST $S/window_map.csh $first $last
+    else
+      $S/window_map.csh $first $last
+    endif
+  endif
   # NFS can be slow to show the new file here
   set n = 0
   while ( ! -e $D/windows/map_${first}_${last}.mtz && $n < 30 )

@@ -14,9 +14,12 @@
 # PD's first 6), waters within 2.6 A of the new heavy atoms dropped.  Protonation and tleap_stub.in (CHIE/CHID amide)
 # from the 2026-11-25 no-salt His builds (build_2s2r_amide_h*), the carboxylate's from build_2s2r_cooh.
 # usage: setup_s68_builds.sh        (then launch_s68_tests.sh)
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export AMBER_PYTHON=${AMBER_PYTHON:-python3}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test; base=$H/salt068_base
-P=/scratch/jamesh/programs/amber22/miniconda/bin/python3
+H=$AMBER_WORK/1aho_hurry_test; base=$H/salt068_base
+P=$AMBER_PYTHON
 declare -A SRC=( [cEE]=build_2s2r_cooh [EE]=build_2s2r_amide_hEE [ED]=build_2s2r_amide_hED [DD]=build_2s2r_amide_hDD
                  [MD]=build_2s2r_amide_hMD [PD]=build_2s2r_amide_hPD )
 declare -A NADD=( [cEE]=0 [EE]=4 [ED]=4 [DD]=4 [MD]=6 [PD]=8 )

@@ -13,9 +13,12 @@
 #   DE_n27   HID54, HIE64, NH4+ at HOH27 (control: NH4+ facing NE2-H)         net 0
 # The 4 NH4+ farthest from protein are moved to the sites, so the salt is unchanged.
 # usage: setup_s68_his1130.sh [arms]   (then launch_s68_controls.sh QE_u:build_s68_QE_u ...)
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export AMBER_PYTHON=${AMBER_PYTHON:-python3}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test; s=$H/build_s68_DD
-P=/scratch/jamesh/programs/amber22/miniconda/bin/python3
+H=$AMBER_WORK/1aho_hurry_test; s=$H/build_s68_DD
+P=$AMBER_PYTHON
 declare -A P54=( [QE_u]="HIP HID HID HID" [ME_u]="HIP HID HIP HID" [DD_n27]="HID HID HID HID" [DE_n27]="HID HID HID HID" )
 declare -A P64=( [QE_u]=HIE [ME_u]=HIE [DD_n27]=HID [DE_n27]=HIE )
 for v in ${*:-QE_u ME_u DD_n27 DE_n27}; do

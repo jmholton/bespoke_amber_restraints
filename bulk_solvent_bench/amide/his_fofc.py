@@ -17,12 +17,14 @@ Values are the map at the site (trilinear) and its mean within 0.5 A, in e/A^3 a
 usage: ccp4-python his_fofc.py rundir first_itr last_itr [block=10] [model=build_s68_PD/refined.pdb] [fobs=refme.mtz] [free=0|1]
   free=1 uses only the free-set reflections for the map (default: all)."""
 import sys, os, numpy as np, gemmi
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_WORK = os.environ.get("AMBER_WORK") or os.getcwd()
 
 args = [a for a in sys.argv[1:] if '=' not in a]
 opt = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 rundir, i0, i1 = args[0], int(args[1]), int(args[2])
 block = int(opt.get('block', 10))
-model = opt.get('model', '/scratch/jamesh/projects/amber/1aho_hurry_test/build_s68_PD/refined.pdb')
+model = opt.get('model', AMBER_WORK + '/1aho_hurry_test/build_s68_PD/refined.pdb')
 fobs_fn = opt.get('fobs', os.path.join(rundir, 'refme.mtz'))
 
 # --- Fobs, P1 -> lookup by any 222 sign combination

@@ -3,7 +3,9 @@
 # Copies 3+4 carry the alt-B Cys12/Cys63 graft (setup_s68_builds.sh), copies 1+2 alt A.  Is the His64 strain tied to
 # the disulfide conformer?   usage: his64_copy.py i0 i1 run [run ...]
 import sys, os, numpy as np
-i0, i1 = int(sys.argv[1]), int(sys.argv[2]); H = '/scratch/jamesh/projects/amber/1aho_hurry_test'
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_WORK = os.environ.get("AMBER_WORK") or os.getcwd()
+i0, i1 = int(sys.argv[1]), int(sys.argv[2]); H = AMBER_WORK + '/1aho_hurry_test'
 atoms = [('HIS', 64, 'NE2'), ('HIS', 64, 'CE1'), ('HIS', 64, 'OXT'), ('HIS', 64, 'O'), ('CYS', 63, 'SG'), ('CYS', 12, 'SG'), ('CYS', 63, 'CB'), ('CYS', 12, 'CB')]
 # alt-B graft copies and His64 tautomer per copy (setup_s68_mix64.sh); runs not listed: graft in copies 3+4, tautomer
 # from the run name's second letter (s68_DE -> HIE64)

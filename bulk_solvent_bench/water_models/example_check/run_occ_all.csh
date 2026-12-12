@@ -1,7 +1,12 @@
 #! /bin/tcsh -f
 # water occupancies refined: example model as is, example model with the 129 deposited waters instead,
 # and (deposited model, phenix_check protocol) the pure 2019 MD map
-cd /home2/jamesh/projects/amber/bulk_solvent/water_models/example_check
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+cd $BENCH/water_models/example_check
 foreach j ( 1 2 )
   foreach model ( starthere starthere_depwat )
     ./run_exocc.csh $model flat flat $j >&! exocc_${model}_flat_j${j}.out &
@@ -11,7 +16,7 @@ foreach j ( 1 2 )
     end
   end
 end
-cd /home2/jamesh/projects/amber/bulk_solvent/water_models/phenix
+cd $BENCH/water_models/phenix
 foreach j ( 1 2 3 4 )
   ./run_jig.csh md2019_map.mtz md2019 $j >&! jig_md2019_j${j}.out &
 end

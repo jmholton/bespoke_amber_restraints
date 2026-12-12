@@ -22,3 +22,6 @@ temp_*
 bespoke_amber_restraints/
 # phenix dispatcher links made by programs.sourceme / programs.sh
 programs_bin/
+# site and personal settings (the repo has compute_settings.sourceme.template)
+compute_settings.sourceme
+settings.local

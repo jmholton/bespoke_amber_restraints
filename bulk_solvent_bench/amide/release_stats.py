@@ -5,11 +5,13 @@ most frequent seeds (protein atoms pooled over copies, residue mod 64; waters la
 crystal model), and how many released atoms are water.
 usage: python3 release_stats.py run1 [run2 ...] [itr=101-199] [top=8]"""
 import sys, os, numpy as np
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_WORK = os.environ.get("AMBER_WORK") or os.getcwd()
 args = [a for a in sys.argv[1:] if '=' not in a]
 opt = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 i0, i1 = [int(x) for x in opt.get('itr', '101-199').split('-')]
 top = int(opt.get('top', 8))
-model = '/scratch/jamesh/projects/amber/1aho_hurry_test/build_s68_PD/refined.pdb'
+model = AMBER_WORK + '/1aho_hurry_test/build_s68_PD/refined.pdb'
 cell = None; prot = []; plab = []
 for l in open(model):
     if l.startswith('CRYST1'): cell = np.array([float(x) for x in l[6:33].split()])

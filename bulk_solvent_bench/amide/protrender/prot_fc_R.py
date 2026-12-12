@@ -3,7 +3,9 @@ full_N.mtz / prot_N.mtz from render.sh (same frames, same alignment); solvent = 
 R(A,B) = sum||A|-|B|| / sum(|A|+|B|)/2 (amplitude R of a component against itself, fraction).
 Vector shares: sum|dX| / sum|F_full| for X = full, prot, solvent, where dX = X(Q4) - X(Q3) (complex)."""
 import numpy as np, gemmi, os, sys
-W = '/scratch/jamesh/projects/amber/amide/protrender'; D = '/scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_DD'
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_WORK = os.environ.get("AMBER_WORK") or os.getcwd()
+W = AMBER_WORK + '/amide/protrender'; D = AMBER_WORK + '/1aho_hurry_test/ff19_opc_s68_DD'
 i0, i1 = 100, 199
 def L(f):
     m = gemmi.read_mtz_file(f)

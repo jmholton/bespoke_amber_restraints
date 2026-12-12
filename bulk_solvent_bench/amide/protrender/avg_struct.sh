@@ -1,7 +1,9 @@
 #!/bin/bash
 # mean protein structure and per-atom fluctuation of s68_DD over itr 100-149 (Q3) and 150-199 (Q4), frames
 # translation-aligned to the same fixed reference as render.sh
-D=/scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_DD; W=/scratch/jamesh/projects/amber/amide/protrender
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+D=$AMBER_WORK/1aho_hurry_test/ff19_opc_s68_DD; W=$AMBER_WORK/amide/protrender
 C=/programs/cpptraj/7.12.6/bin/cpptraj; mask=$(paste -sd, $W/align_ranges.txt); mkdir -p $W/ptraj
 for N in $(seq 100 199); do
   [ -s $W/ptraj/prot_$N.nc ] && continue

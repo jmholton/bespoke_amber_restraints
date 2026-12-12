@@ -1,6 +1,11 @@
 #! /bin/tcsh -f
 # one line per scan run: restraints, waters, pressures, R-free of both refinement protocols, difference-map blobs
-set W = /home2/jamesh/projects/amber/bulk_solvent/water_models
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set W = $BENCH/water_models
 cd $W/scan
 printf "%-8s %-38s %6s %8s %8s %8s | %-15s | %-15s | %s\n" tag settings nwater P_hyd P_prod P_unrst "example Rfree" "deposited Rfree" "diff rms solv, +core score/+total"
 foreach tag ( `awk '{print $1}' settings.txt` opc_r2 )

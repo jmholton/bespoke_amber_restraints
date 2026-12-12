@@ -3,11 +3,18 @@
 # the release-and-read protocol: every restraint off, same cell, 1 ns, read the mean reported pressure through
 # ntp=4 (production), ntp=1 and ntp=2 (Berendsen, taup 1e11), from w1_100ns prod_50 and prod_100, plus the Monte
 # Carlo barostat at 1 bar from prod_50 (prod_100's is release/mc_u_1) -> unrestrained/<seg>_<variant>.out
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/pressure_test/unrestrained
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan/w1_100ns
+set D = $BENCH/water_models/pressure_test/unrestrained
 if( ! -d $D ) mkdir $D
 cd $D
-source /home2/jamesh/projects/amber/bulk_solvent/compute_settings.sourceme >& /dev/null
+if (-e $BENCH/compute_settings.sourceme) then
+  source $BENCH/compute_settings.sourceme >& /dev/null
+endif
 foreach i ( 50 100 )
   foreach v ( u4 u1 u2 mc )
     if( $v == mc && $i == 100 ) continue

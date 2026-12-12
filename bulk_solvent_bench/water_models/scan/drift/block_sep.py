@@ -2,7 +2,10 @@
 # apart they are (1 = adjacent).  Noise alone gives the same CC at every separation; drift makes it fall.
 import numpy as np
 import gemmi
-W = "/home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns/windows/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
+W = BENCH + "/water_models/scan/w1_100ns/windows/"
 f = {}
 for b in range(10):
     m = gemmi.read_mtz_file(W + "map_%d_%d.mtz" % (10 * b + 1, 10 * b + 10))

@@ -1,4 +1,4 @@
-# /scratch/jamesh/projects/amber/1aho_hurry_test/longcalm
+# 1aho_hurry_test/longcalm
 # itr  n  medW  | vs prev: on/off frac>1.3x med|lnr| | lag25: frac>1.3x med|lnr| signed | lag100: frac>1.3x med|lnr| signed
     1  267 358.090  |                  |                      |                    
    51  384 181.420  |  12 0.176 0.046  | 0.741 0.574 +0.349  |                    

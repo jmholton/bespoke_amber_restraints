@@ -1,7 +1,11 @@
 from iotbx import mtz
 from collections import Counter
-a = {x.info().label_string(): x for x in mtz.object("/home/jamesh/projects/phenix_user_solvent/example/refme.mtz").as_miller_arrays()}["FreeR_flag"]
-b = {x.info().label_string(): x for x in mtz.object("/home2/jamesh/projects/amber/bulk_solvent/phenix_check/refme_small.mtz").as_miller_arrays()}["FreeR_flag"]
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+SOLVENT_EXAMPLE = os.environ.get("SOLVENT_EXAMPLE") or os.path.join(os.getcwd(), "phenix_user_solvent/example")
+a = {x.info().label_string(): x for x in mtz.object(SOLVENT_EXAMPLE + "/refme.mtz").as_miller_arrays()}["FreeR_flag"]
+b = {x.info().label_string(): x for x in mtz.object(BENCH + "/phenix_check/refme_small.mtz").as_miller_arrays()}["FreeR_flag"]
 a, b = a.common_sets(b)
 print("refme values:", Counter(a.data()).most_common(3), "n values", len(set(a.data())))
 print("refme_small values:", Counter(b.data()).most_common(3), "n values", len(set(b.data())))

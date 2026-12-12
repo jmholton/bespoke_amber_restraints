@@ -1,8 +1,9 @@
 #!/bin/bash
-# usage: bash check_nohome.sh   (on octamus1, after setup_scratch.sh and the phenix copy)
-# Run the scratch add_waters.com on the inputs of an earlier round (hl_afstd round 1) and a phenix import under strace:
-# the new waters must match the original run's, and no file access may leave /scratch and the local system.
-W=/scratch/jamesh/projects/amber/waterbuild
+# usage: bash check_nohome.sh   (in the staging directory, after setup_scratch.sh and the phenix copy)
+# Run the staged add_waters.com on the inputs of an earlier round (hl_afstd round 1) and a phenix import under strace:
+# the new waters must match the original run's, and no file access may leave the staging directory, the staged
+# programs tree and the local system.
+W=${WATERBUILD:-$(cd "$(dirname "$0")" && pwd)}
 source $W/env.sh
 cd $W/check || exit 9
 cp -p ref/model.pdb ref/maps.mtz .

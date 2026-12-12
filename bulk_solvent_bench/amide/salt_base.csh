@@ -4,10 +4,16 @@
 # (add_salt_runme.com, reorganize_pdb_runme.com, filter_pdb.awk), from salt02's refined.pdb (the model every 2s2r build
 # starts from) at the carboxylate cell charge +4.  Arms with more positive charge add counter-acetates on top
 # (setup_s68_builds.sh), so every arm shares this salt.   usage: salt_base.csh conc tag   (e.g. salt_base.csh 0.17 017)
-set H = /scratch/jamesh/projects/amber/1aho_hurry_test
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?AMBER_WORK) setenv AMBER_WORK "$cwd"
+set H = $AMBER_WORK/1aho_hurry_test
 set conc = $1 ; set tag = $2
 set d = $H/salt${tag}_base
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme
+source $BENCH/programs.sourceme
 set path = ( $H/code_noh $path )
 mkdir -p $d ; cd $d
 foreach f ( refined.pdb NH4.pdb NH4.mol2 NH4.frcmod NH4.cif ACY.pdb ACY.mol2 ACY.frcmod ACY.cif )

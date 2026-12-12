@@ -6,9 +6,12 @@
 #   DD     build_s68_DD   HID54 (built by setup_s68_builds.sh, not run before): completes HID / HIE / HIP at His54
 #   PD_r2  build_s68_PD   replicate of PD (new random seeds, ig=-1, same start): run-to-run scatter
 #   ED_r2  build_s68_ED   replicate of ED
-# Run on octamus1:  ssh octamus1 'bash /scratch/jamesh/projects/amber/amide/launch_s68_controls.sh [PDp:build_s68_PDp ...]'
+# Run from $AMBER_WORK (on the GPU host):  bash amide/launch_s68_controls.sh [PDp:build_s68_PDp ...]
 # A spec whose name starts with ff19_ is taken as the full run name (e.g. ff19_opc_s017_DD:build_s017_DD).
-S=/scratch/jamesh/projects/amber; H=$S/1aho_hurry_test; A=$S/amide; code=code_391d233
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export AMBER_PYTHON=${AMBER_PYTHON:-python3}
+S=$AMBER_WORK; H=$S/1aho_hurry_test; A=$S/amide; code=code_391d233
 arms="${*:-PDp:build_s68_PDp DD:build_s68_DD PD_r2:build_s68_PD ED_r2:build_s68_ED}"
 for spec in $arms; do
   v=${spec%%:*}; b=${spec#*:}; name=ff19_opc_s68_$v; [[ $v == ff19_* ]] && name=$v   # full run name allowed
@@ -19,7 +22,7 @@ for spec in $arms; do
   ( setsid nohup bash -c "
       if [ ! -e $H/$b/Prod.rst7 ]; then /bin/tcsh -f $A/build_s68.csh $H/$b; fi
       [ -e $H/$b/Prod.rst7 ] || { echo '$name: build failed'; exit 9; }
-      /scratch/jamesh/programs/amber22/miniconda/bin/python3 $A/his_check.py $H/$b/xtal.prmtop
+      $AMBER_PYTHON $A/his_check.py $H/$b/xtal.prmtop
       cd $H; BUILD=$b /bin/tcsh -f $S/run_local.csh $name 200 b5sd1 $code min_align_weight=0
     " </dev/null >> $S/$name.log 2>&1 & )
   echo "launched $name (build $b): $(tr '\n' ' ' < $H/$b/protonation.txt)"

@@ -4,7 +4,10 @@
 import sys
 import numpy as np
 import gemmi
-W = "/home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns/windows/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
+W = BENCH + "/water_models/scan/w1_100ns/windows/"
 early, late = ["map_1_10", "map_11_20"], ["map_81_90", "map_91_100"]
 def coefs(names):
     tot = None

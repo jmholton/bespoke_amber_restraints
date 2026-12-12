@@ -15,8 +15,10 @@
 # nc2mtz_gpu.com (render_engine=gpu, code_gpudraft_1125 = code_391d233 + the GPU render option): exact structure factors
 # with no anti-aliasing blur, so atoms whose B goes to ~0 are rendered as such.  The run directory's own
 # optimize_weights_runme.com is replaced by that snapshot's (the forked copy predates render_engine).
-# Run on octamus1:  ssh octamus1 'bash /scratch/jamesh/projects/amber/amide/launch_Bcont.sh [DD DE DD:gpu]'
-S=/scratch/jamesh/projects/amber; H=$S/1aho_hurry_test; mx=300; fork=200
+# Run from $AMBER_WORK (on the GPU host):  bash amide/launch_Bcont.sh [DD DE DD:gpu]
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+S=$AMBER_WORK; H=$S/1aho_hurry_test; mx=300; fork=200
 for spec in ${*:-DD DE}; do
   v=${spec%%:*}; eng=gemmi; code=code_391d233; sfx=pB
   [ "$spec" != "$v" ] && [ "${spec#*:}" = gpu ] && { eng=gpu; code=code_gpudraft_1125; sfx=pBg; }

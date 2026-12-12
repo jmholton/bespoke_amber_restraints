@@ -1,8 +1,13 @@
 #! /bin/tcsh -f
 # usage: chain.csh watertype
 # as segments finish: maps from ns 1-2, 1-10 and 9-10, each refined (deposited waters, occupancies refined)
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/..
+  setenv BENCH `cd $BENCH && pwd`
+endif
 set wt = $1
-set W = /home2/jamesh/projects/amber/bulk_solvent/water_models
+set W = $BENCH/water_models
 foreach job ( 2:1 10:1 10:9 )
   set n = `echo $job | cut -d: -f1`
   set f = `echo $job | cut -d: -f2`

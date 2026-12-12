@@ -9,12 +9,14 @@ atom to their reference point in the crystal model (minimum image in the P1 cell
 can be matched across runs whose water numbering differs.
 usage: python3 worst_restraints.py run1 [run2 ...] [itr=101-199] [top=20] [focus=1] [model=.../refined.pdb]"""
 import sys, os, glob, numpy as np
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_WORK = os.environ.get("AMBER_WORK") or os.getcwd()
 
 args = [a for a in sys.argv[1:] if '=' not in a]
 opt = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 i0, i1 = [int(x) for x in opt.get('itr', '101-199').split('-')]
 top = int(opt.get('top', 20))
-model = opt.get('model', '/scratch/jamesh/projects/amber/1aho_hurry_test/build_s68_PD/refined.pdb')
+model = opt.get('model', AMBER_WORK + '/1aho_hurry_test/build_s68_PD/refined.pdb')
 PDBSCALE = 0.01
 
 # crystal model: protein heavy atoms (4 copies in the P1 cell)

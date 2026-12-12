@@ -7,12 +7,15 @@
 # Structure factors are additive, so F_solvent = F_full - F_prot.
 # amber_N.nc carry no box; the cell is fixed (ntp=0), so it is set to the P212121 cell before trajout.
 # usage: render.sh N "full prot"     -> $W/{full,prot}_N.mtz
-set -e; BB=${BB:-0}; mkdir -p /scratch/jamesh/projects/amber/amide/protrender/b$BB
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export PROGRAMS=${PROGRAMS:-/programs}
+set -e; BB=${BB:-0}; mkdir -p $AMBER_WORK/amide/protrender/b$BB
 N=$1; modes=${2:-"full prot"}
-D=/scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_DD
-W=/scratch/jamesh/projects/amber/amide/protrender; B=/scratch/jamesh/projects/amber/bespoke_amber_restraints
+D=$AMBER_WORK/1aho_hurry_test/ff19_opc_s68_DD
+W=$AMBER_WORK/amide/protrender; B=$AMBER_WORK/bespoke_amber_restraints
 C=/programs/cpptraj/7.12.6/bin/cpptraj; NP=3856
-export PATH=$B:/scratch/jamesh/programs/amber22/bin:$PATH   # render with Amber22 cpptraj as the pipeline does (7.12.6 only for parmstrip; its pdb writer runs SSBOND/CRYST1 together)
+export PATH=$B:$PROGRAMS/amber22/bin:$PATH   # render with Amber22 cpptraj as the pipeline does (7.12.6 only for parmstrip; its pdb writer runs SSBOND/CRYST1 together)
 mask=$(paste -sd, $W/align_ranges.txt)
 n=$(printf "list\n" | $C -p $D/padded.parm7 -y $D/amber_$N.nc 2>&1 | awk '/Number of atoms in NetCDF/{gsub("[()]","");print $8;exit}')
 [ -n "$n" ] || n=$(printf "list\n" | $C -p $D/padded.parm7 | awk '$4=="atoms,"{print $3;exit}')

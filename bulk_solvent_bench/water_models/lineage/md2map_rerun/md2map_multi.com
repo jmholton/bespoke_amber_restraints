@@ -14,8 +14,6 @@ if(-e cell.txt) set CELL = `cat cell.txt`
 set GRID = `cat grid.txt`
 if(-e MD_mult.txt) set MD_mult = `cat MD_mult.txt`
 
-alias rsh /usr/bin/rsh
-alias rsh ssh -x
 
 set scriptdir = `dirname $0`
 set scriptdir = `cd $scriptdir ; pwd`
@@ -71,7 +69,7 @@ foreach machine ( $machines )
     if("$machine" == "localhost") then
         killall -g md2map.com >& /dev/null
     else
-        rsh -n $machine "killall -g md2map.com" >& /dev/null
+        ssh -x -n $machine "killall -g md2map.com" >& /dev/null
     endif
 end
 echo "old jobs killed..."
@@ -121,7 +119,7 @@ foreach cpu ( `awk '{print $1}' cpu_map.txt` )
     if("$machine" == "localhost") then
         ( cd ${pwd}/cpu${cpu} ; ${scriptdir}/md2map.com pdbfiles.txt $SG B=$B $opts |& tee md2map.log ) | grep expect &
     else
-      rsh -n $machine "cd ${pwd}/cpu${cpu} ; ${scriptdir}/md2map.com pdbfiles.txt $SG B=$B $opts |& tee md2map.log" | grep expect &
+      ssh -x -n $machine "cd ${pwd}/cpu${cpu} ; ${scriptdir}/md2map.com pdbfiles.txt $SG B=$B $opts |& tee md2map.log" | grep expect &
   endif
 end
 wait
@@ -207,5 +205,5 @@ exit
 
 killall:
 foreach machine ( $machines )
-   rsh -n $machine "killall -g md2map.com" >& /dev/null
+   ssh -x -n $machine "killall -g md2map.com" >& /dev/null
 end

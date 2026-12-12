@@ -2,10 +2,16 @@
 # leap2amber build of one His-protonation test system (setup_his_builds.sh made the inputs).  The same leap2amber call
 # and code (code_noh) as build_one.csh, which built build_2s2r_amide; software from programs.sourceme and MD through
 # the SITE compute settings (SLURM), as the run wrappers now do.   usage: build_his.csh build_dir
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?AMBER_WORK) setenv AMBER_WORK "$cwd"
 set d = $1
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme
+source $BENCH/programs.sourceme
 setenv OMP_NUM_THREADS 4
-set path = ( /scratch/jamesh/projects/amber/1aho_hurry_test/code_noh $path )
+set path = ( $AMBER_WORK/1aho_hurry_test/code_noh $path )
 cd $d
 echo "build $d on `hostname -s`: `tr '\n' ';' < protonation.txt` `date`"
 leap2amber.com amberme.pdb stages=Cool,Heat,Equi,EquiMin,Prod leaprc=leaprc.protein.ff19SB \

@@ -10,8 +10,10 @@
 # The C-terminal His64 amide needs a CHIP: the stub defines CHIE/CHID as HIE/HID + the NHE cap; CHIP is the same on
 # ff19SB HIP (tleap maps a chain-final HIP to CHIP), total charge +1.
 # usage: setup_s68_hip64.sh [arms]   (then launch_s68_controls.sh DP_u:build_s68_DP_u ...)
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test; s=$H/build_s68_DD
+H=$AMBER_WORK/1aho_hurry_test; s=$H/build_s68_DD
 declare -A P64=( [DP_u]="HIP HIP HIP HIP" [DZ_u]="HIE HIE HIP HIP" [DZr_u]="HIP HIP HIE HIE" )
 for v in ${*:-DP_u DZ_u DZr_u}; do
   d=$H/build_s68_$v

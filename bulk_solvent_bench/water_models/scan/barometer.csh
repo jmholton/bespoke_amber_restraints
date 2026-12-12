@@ -1,7 +1,12 @@
 #! /bin/tcsh -f
 # usage: barometer.csh tag   (on octamus1) after the run's map is written: 0.5 ns from prod_2 with every restraint
 # off, same cell, same water, same pressure path as production -> barometer.out
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan
 set tag = $1
 cd $S/$tag
 while ( 1 )

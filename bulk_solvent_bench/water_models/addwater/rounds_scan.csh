@@ -3,9 +3,18 @@
 # Rounds 1-2: occ 0.5, B 15; round 3 adds heavy dist=2.3.  Each round fills the j1 refinement of the round before
 # (round 1: exocc_starthere_scan_<tag>_j1_001) and re-refines with the same map from 2 jiggled starts
 # -> example_check/exocc_sw<N>_<tag>_scan_<tag>_j*
-set A = /home2/jamesh/projects/amber/bulk_solvent/water_models/addwater
-set X = /home2/jamesh/projects/amber/bulk_solvent/water_models/example_check
-set path = ( /home/jamesh/Develop $path )
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?BESPOKE) then
+  setenv BESPOKE `dirname $0`/../../..
+  setenv BESPOKE `cd $BESPOKE && pwd`
+endif
+set A = $BENCH/water_models/addwater
+set X = $BENCH/water_models/example_check
+set path = ( $BESPOKE $path )
 set tags = ( $argv )
 foreach n ( 1 2 3 )
   set extra = ( )
@@ -18,7 +27,7 @@ foreach n ( 1 2 3 )
     $A/add_waters.com model.pdb maps.mtz conf=_ occ=0.5 B=15 $extra >&! add_waters.log
     echo "$t round ${n}: added `grep -c HOH new_water.pdb` waters"
     foreach j ( 1 2 )
-      awk -v seed=`expr $j \* 1111` -v shift=0.02 -f ~/projects/git/bespoke_amber_restraints/jigglepdb.awk new.pdb >! $X/sw${n}_${t}_j${j}.pdb
+      awk -v seed=`expr $j \* 1111` -v shift=0.02 -f $BESPOKE/jigglepdb.awk new.pdb >! $X/sw${n}_${t}_j${j}.pdb
     end
   end
   cd $X

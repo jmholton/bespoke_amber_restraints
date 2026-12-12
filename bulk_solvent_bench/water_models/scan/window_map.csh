@@ -3,7 +3,16 @@
 # solvent map of w1_100ns production segments first..last (1 ns, 50 frames each), at most max_frames (500) frames,
 # rendered as bulk_solvent_runme.com section 11 does -> w1_100ns/windows/map_<first>_<last>.mtz
 # residues (e.g. WAT,HOH or NH4,ACY): only those, -> w1_100ns/windows/<residues>/map_<first>_<last>.mtz
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?BESPOKE) then
+  setenv BESPOKE `dirname $0`/../../..
+  setenv BESPOKE `cd $BESPOKE && pwd`
+endif
+set D = $BENCH/water_models/scan/w1_100ns
 set first = $1
 set last = $2
 set max_frames = 500
@@ -17,7 +26,7 @@ endif
 cd $D
 source compute_settings.sourceme >& /dev/null
 source xtal_properties.sourceme
-set path = ( /home/jamesh/projects/git/bespoke_amber_restraints $path )
+set path = ( $BESPOKE $path )
 set tag = ${first}_${last}
 set wdir = w$tag
 if( $out != .. ) set wdir = w${tag}_$out:t

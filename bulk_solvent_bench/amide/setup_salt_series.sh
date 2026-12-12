@@ -7,9 +7,12 @@
 # (add_counter_acy.py), protonation and tleap stub from build_s68_<arm>.
 # Builds build_s<tag>_<arm>; runs ff19_opc_s<tag>_<arm> (launch_s68_controls.sh takes name:build, see below).
 # usage: setup_salt_series.sh ["0.17:017 0.34:034 1.36:136"] ["DD DE"]
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export AMBER_PYTHON=${AMBER_PYTHON:-python3}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test; A=/scratch/jamesh/projects/amber/amide
-P=/scratch/jamesh/programs/amber22/miniconda/bin/python3
+H=$AMBER_WORK/1aho_hurry_test; A=$AMBER_WORK/amide
+P=$AMBER_PYTHON
 for ct in ${1:-0.17:017 0.34:034 1.36:136}; do
   conc=${ct%%:*}; tag=${ct#*:}; base=$H/salt${tag}_base
   if [ ! -e $base/amberme.pdb ]; then

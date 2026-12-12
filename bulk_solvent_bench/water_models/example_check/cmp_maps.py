@@ -2,11 +2,15 @@
 import sys
 from iotbx import mtz
 from cctbx.array_family import flex
-E = "/home/jamesh/projects/phenix_user_solvent/example/"
-P = "/home2/jamesh/projects/amber/bulk_solvent/water_models/phenix/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+SOLVENT_EXAMPLE = os.environ.get("SOLVENT_EXAMPLE") or os.path.join(os.getcwd(), "phenix_user_solvent/example")
+E = SOLVENT_EXAMPLE + "/"
+P = BENCH + "/water_models/phenix/"
 def arrays(fn):
     return {a.info().label_string(): a for a in mtz.object(fn).as_miller_arrays()}
-ref = arrays(E + "refme.mtz"); small = arrays("/home2/jamesh/projects/amber/bulk_solvent/phenix_check/refme_small.mtz")
+ref = arrays(E + "refme.mtz"); small = arrays(BENCH + "/phenix_check/refme_small.mtz")
 for lab in ("FP,SIGFP", "FreeR_flag"):
     a, b = ref[lab], small[lab]
     a, b = a.common_sets(b)

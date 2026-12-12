@@ -16,9 +16,12 @@
 #   DE_n  HID54, HIE64, NH4+ at HOH51                               net 0
 #   DD_n  HID54, HID64, NH4+ at HOH51                               net 0
 # usage: setup_s68_samesalt.sh [arms]   (then launch_s68_controls.sh QD_u:build_s68_QD_u ...)
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export AMBER_PYTHON=${AMBER_PYTHON:-python3}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test
-P=/scratch/jamesh/programs/amber22/miniconda/bin/python3
+H=$AMBER_WORK/1aho_hurry_test
+P=$AMBER_PYTHON
 declare -A SRC=( [QD_u]=build_s68_DD [MD_u]=build_s68_DD [PD_u]=build_s68_DD [PE_u]=build_s68_DD
                  [DE_n]=build_s68_DE [DD_n]=build_s68_DD )
 declare -A P54=( [QD_u]="HIP HID HID HID" [MD_u]="HIP HID HIP HID" [PD_u]="HIP HIP HIP HIP" [PE_u]="HIP HIP HIP HIP"

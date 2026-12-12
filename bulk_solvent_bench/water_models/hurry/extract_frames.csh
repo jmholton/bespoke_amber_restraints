@@ -7,7 +7,13 @@
 # align: first translate each frame onto the run's alignment reference the way optimize_weights_runme.com does before
 # it makes its mtz (rmsd norotate on align_ref.crd, read with the run's xtal.prmtop, over that iteration's mask from
 # align_<itr>.log).  The translations go to outdir/<run>_<itr>_tv.dat and are checked against the ones in the log.
-set H = /scratch/jamesh/projects/amber/1aho_hurry_test
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?AMBER_WORK) setenv AMBER_WORK "$cwd"
+set H = $AMBER_WORK/1aho_hurry_test
 set run = $1
 set first = $2
 set last = $3
@@ -15,7 +21,7 @@ set step = $4
 set fstride = $5
 set outdir = $6
 set align = "$7"
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme >& /dev/null
+source $BENCH/programs.sourceme >& /dev/null
 mkdir -p $outdir
 set ncs = ()
 foreach i ( `seq $first $step $last` )

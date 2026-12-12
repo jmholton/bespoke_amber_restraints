@@ -5,12 +5,18 @@
 # is the B sidecar, matched to the frames by atom order.  The nc is read with a copy of padded.parm7 stripped to its own
 # atom count, then cut to the solvent (WAT/HOH, NH4, ACY) with the sidecar cut the same way.  B is clipped to the
 # pipeline's [1 : 999.99] (optimize_weights).  Same frames as the hurry maps (every 5th of 25, whatever the frame stride in sets.txt) -> outdir/<run>_<itr>/avg.map
-set H = /scratch/jamesh/projects/amber/1aho_hurry_test
-set N = /home2/jamesh/projects/amber/bulk_solvent/bespoke_amber_restraints
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?AMBER_WORK) setenv AMBER_WORK "$cwd"
+set H = $AMBER_WORK/1aho_hurry_test
+set N = $BENCH/bespoke_amber_restraints
 set run = $1
 set itr = $2
 set outdir = $3
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme >& /dev/null
+source $BENCH/programs.sourceme >& /dev/null
 set nc = $H/$run/amber_${itr}.nc
 set Bfile = $H/$run/premod_Bfac_`expr $itr + 1`.pdb
 if( ! -e $nc || ! -e $Bfile ) then

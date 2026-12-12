@@ -3,8 +3,10 @@
 # 10 cycles, 3 seeds): PRISM's S0112 with its waters, anisotropic (ens) and ANISOU-stripped (ens_iso), against flat,
 # the 2 ns and the 20 ns MD maps; and the 2 ns variant maps (restraint weight 0.3, 0.1, 0.03 per sigma; altloc merge
 # 0.4 A) on ens.  In test_7kr0/rewet/base; results in base/summary.txt
-S=/home2/jamesh/projects/amber/bulk_solvent/test_7kr0/scripts
-cd /home2/jamesh/projects/amber/bulk_solvent/test_7kr0/rewet/base || exit 9
+# settings (environment variables; see compute_settings.sourceme.template):
+export BENCH=${BENCH:-$(cd "$(dirname "$0")/../.." && pwd)}
+S=$BENCH/test_7kr0/scripts
+cd $BENCH/test_7kr0/rewet/base || exit 9
 for s in 1 2 3; do
   for m in ens ens_iso; do
     for sol in flat md2 md20; do

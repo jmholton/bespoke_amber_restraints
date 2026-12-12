@@ -1,6 +1,11 @@
 #! /bin/tcsh -f
 # 4 jiggled starts for flat and for every map the chains deliver; results in jig_*.out
-cd /home2/jamesh/projects/amber/bulk_solvent/water_models/phenix
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+cd $BENCH/water_models/phenix
 foreach j ( 1 2 3 4 )
   ./run_jig.csh flat flat $j >&! jig_flat_j${j}.out &
 end

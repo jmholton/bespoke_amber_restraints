@@ -10,7 +10,9 @@ refined on sum Fo*Fc / sum Fc^2).  Reported as fractions.
   avg  = the phased mean of all iterations in the window, scored once (a longer ensemble)
 usage: fobs_R.py first last rundir ...   (iterations missing in a run are skipped)"""
 import sys, os, numpy as np, gemmi
-SRC = '/scratch/jamesh/projects/amber/ensemble_select/pca/refine/alt48/alt48_001.mtz'
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_WORK = os.environ.get("AMBER_WORK") or os.getcwd()
+SRC = AMBER_WORK + '/ensemble_select/pca/refine/alt48/alt48_001.mtz'
 m = gemmi.read_mtz_file(SRC); h = np.array(m.make_miller_array())
 fo = np.array(m.column_with_label('F-obs-filtered'), float); fl = np.array(m.column_with_label('R-free-flags'), float)
 ok = ~np.isnan(fo); obs = {tuple(x): i for i, x in enumerate(h[ok])}; fo = fo[ok]; free = fl[ok] == 0

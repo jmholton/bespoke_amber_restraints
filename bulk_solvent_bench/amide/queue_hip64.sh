@@ -3,7 +3,9 @@
 # <= MAXRUN so one of voltron's 8 GPUs stays free for a large-supercell run (user, 2026-11-29).  A run counts as
 # active while any process carries "run_local.csh ff19_opc_<name> " (launch wrappers included, so a build in progress
 # counts).  Run on octamus1:  setsid nohup bash queue_hip64.sh > queue_hip64.log 2>&1 &
-A=/scratch/jamesh/projects/amber/amide; MAXRUN=${MAXRUN:-7}
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+A=$AMBER_WORK/amide; MAXRUN=${MAXRUN:-7}
 todo="${*:-DZ_u DP_u DZr_u}"
 for v in $todo; do
   while :; do

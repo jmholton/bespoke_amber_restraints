@@ -3,6 +3,9 @@
 import sys
 import numpy as np
 from cctbx import crystal, sgtbx, uctbx
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_PROJECTS = os.environ.get("AMBER_PROJECTS") or os.getcwd()
 uc = uctbx.unit_cell((45.9, 40.7, 30.1, 90, 90, 90))
 ops = [op for op in sgtbx.space_group_info("P 21 21 21").group()]
 def waters(fn, only_O=True):
@@ -11,7 +14,7 @@ def waters(fn, only_O=True):
         if l.startswith(("ATOM", "HETATM")) and l[17:20] in ("HOH", "WAT") and (not only_O or l[12:16].strip() == "O"):
             out.append((l[17:27], float(l[30:38]), float(l[38:46]), float(l[46:54]), float(l[54:60]), float(l[60:66]), l[16]))
     return out
-sup = waters("/home2/jamesh/projects/amber/1aho_test/j5w8760/superwater.pdb")
+sup = waters(AMBER_PROJECTS + "/1aho_test/j5w8760/superwater.pdb")
 S = np.array([uc.fractionalize((x, y, z)) for _, x, y, z, *_ in sup])   # supercell coords in unit-cell fractions
 model = waters(sys.argv[1])
 cut = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0

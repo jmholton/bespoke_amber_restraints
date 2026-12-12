@@ -4,10 +4,19 @@
 # water in a conformer letter no atom within 2.3 A has), all three rounds.  tag md2019 = the 2019 map; else scan maps.
 # Round N fills the j1 refinement of round N-1 (round 1: the starthere refinement with that map) and re-refines
 # from 2 jiggled starts -> example_check/exocc_cw<N>_<tag>_<maptag>_j*
-set A = /home2/jamesh/projects/amber/bulk_solvent/water_models/addwater
-set X = /home2/jamesh/projects/amber/bulk_solvent/water_models/example_check
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme >& /dev/null
-set path = ( /home/jamesh/Develop $path )
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?BESPOKE) then
+  setenv BESPOKE `dirname $0`/../../..
+  setenv BESPOKE `cd $BESPOKE && pwd`
+endif
+set A = $BENCH/water_models/addwater
+set X = $BENCH/water_models/example_check
+source $BENCH/programs.sourceme >& /dev/null
+set path = ( $BESPOKE $path )
 set tags = ( $argv )
 foreach n ( 1 2 3 )
   foreach t ( $tags )
@@ -24,7 +33,7 @@ foreach n ( 1 2 3 )
     $A/add_waters.com model.pdb maps.mtz occ=0.5 B=15 heavy dist=2.3 altconf >&! add_waters.log
     echo "$t round ${n}: `grep altconf: add_waters.log`"
     foreach j ( 1 2 )
-      awk -v seed=`expr $j \* 1111` -v shift=0.02 -f ~/projects/git/bespoke_amber_restraints/jigglepdb.awk new.pdb >! $X/cw${n}_${t}_j${j}.pdb
+      awk -v seed=`expr $j \* 1111` -v shift=0.02 -f $BESPOKE/jigglepdb.awk new.pdb >! $X/cw${n}_${t}_j${j}.pdb
     end
   end
   cd $X

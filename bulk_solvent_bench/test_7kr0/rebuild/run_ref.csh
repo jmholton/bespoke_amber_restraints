@@ -2,13 +2,18 @@
 # usage: run_ref.csh model_prefix flat|map.mtz tag seed   (on octamus1)
 # PRISM's standing recipe for 7KR0 S0112: wc 0.3, wu 0.25, no occupancy refinement (held waters), input ADP types
 # kept, riding H; 5 macro cycles; free set = FreeR_flag 0 (the deposition's)
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
 set model = $1
 set sol = $2
 set tag = $3
 set seed = $4
 source /programs/phenix-2.2-6143/phenix_env.csh
 # phenix's clashscore Reduce times out (200 s) on the ensemble with altloc waters: scripts/reduce_wrap drops -flip -allalt
-set path = ( /home2/jamesh/projects/amber/bulk_solvent/test_7kr0/scripts/reduce_wrap $path )
+set path = ( $BENCH/test_7kr0/scripts/reduce_wrap $path )
 # (the phenix dispatchers put their own bin first on PATH unless this is set; then clear what they would have cleared)
 setenv CCTBX_CONDA_USE_ENVIRONMENT_VARIABLES 1
 unsetenv PYTHONHOME PYTHONPATH LD_LIBRARY_PATH

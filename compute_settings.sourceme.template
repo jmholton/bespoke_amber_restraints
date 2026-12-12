@@ -64,3 +64,30 @@ set sruncpu = ""
 # or later), e.g.
 #   set srungpu = "srun --partition=gpu --gres=gpu:1"
 set srungpu = auto
+# The GPU structure-factor program itself: found next to these scripts (or in their sfcalc_gpu/), then on the PATH.
+# Elsewhere, e.g.
+#   setenv SFCALC_GPU /path/to/sfcalc_gpu_collapse
+
+# --- 1aho_supercell_example_runme.com ---
+# the optimize_weights run whose converged single-cell weights seed the supercell (no default), e.g.
+#   set seed_run = /path/to/1aho_run/opt3
+
+# --- bulk_solvent_bench/ research scripts (optional) ---
+# The scripts under bulk_solvent_bench/ record how the findings in its MD_BULK_SOLVENT_*.md notes were made.  They take
+# their locations from these environment variables; setenv them here (for scripts that read this file) or in your
+# login shell (for the bash and python ones).  Every one has a default, so none is required:
+#   BENCH            the bulk_solvent_bench directory                       default: found from the script's own path
+#   AMBER_WORK       the tree holding the MD run directories (1aho_hurry_test/, amide/, ensemble_select/, ...)
+#                                                                           default: the current directory
+#   AMBER_PROJECTS   the tree holding the older runs (1aho_refine/, 1aho_test/)  default: the current directory
+#   BESPOKE          the bespoke_amber_restraints scripts                   default: the repository holding the bench
+#   SOLVENT_EXAMPLE  the example/ directory of github.com/jmholton/phenix_user_solvent
+#                                                                           default: ./phenix_user_solvent/example
+#   PROGRAMS         a programs tree with amber22, phenix-2.2-6143, ccp4-9  default: /programs
+#   AMBER_PYTHON     a python3 with parmed (e.g. Amber's miniconda one)     default: python3
+#   MAPHOST          a host sharing this disk to run window maps on (water_models/scan/windows_driver.csh)
+#                                                                           default: run them here
+#   WATERBUILD, WATERBUILD_PROGRAMS, WATERBUILD_MIRROR   the staged water-building test (water_models/waterbuild/)
+# e.g.
+#   setenv AMBER_WORK      /scratch/$USER/amber
+#   setenv SOLVENT_EXAMPLE $HOME/projects/phenix_user_solvent/example

@@ -3,7 +3,9 @@
 import glob, os, re
 from iotbx import mtz
 from cctbx.array_family import flex
-W = "/home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns/windows/"
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+W = BENCH + "/water_models/scan/w1_100ns/windows/"
 def get(fn):
     for a in mtz.object(fn).as_miller_arrays():
         if a.is_complex_array(): return a

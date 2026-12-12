@@ -5,11 +5,18 @@
 #    taup 1e11), all with the same Langevin seed, printed every 0.1 ps -> release/<seg>_<variant>.out
 # 2) virial-free pressure: Monte Carlo barostat (barostat=2) from prod_100, 1 ns at 1 and 1000 bar, restraints on
 #    and off -> release/mc_<r|u>_<pres0>.out; the pressure that keeps the crystal's volume is where <V> = 56230.7
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/pressure_test/release
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan/w1_100ns
+set D = $BENCH/water_models/pressure_test/release
 if( ! -d $D ) mkdir $D
 cd $D
-source /home2/jamesh/projects/amber/bulk_solvent/compute_settings.sourceme >& /dev/null
+if (-e $BENCH/compute_settings.sourceme) then
+  source $BENCH/compute_settings.sourceme >& /dev/null
+endif
 foreach p ( 1 1000 )
   foreach v ( r u )
     set ntr = 0

@@ -2,8 +2,13 @@
 # usage: bfac_map.csh tag   (on octamus1)  solvent map of the iterations sets.txt lists for tag, each rendered by
 # nc2mtz_gemmi.com with the run's own per-atom B (bfac_iter.csh), averaged over frames -> hurry/map_<tag>.mtz.
 # Iterations without a B sidecar (the run's last) are skipped and listed.
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/hurry
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme >& /dev/null
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set D = $BENCH/water_models/hurry
+source $BENCH/programs.sourceme >& /dev/null
 set tag = $1
 set specs = `awk -v t=$tag '$1==t{$1="";print}' $D/sets.txt`
 if( "$specs" == "" ) then

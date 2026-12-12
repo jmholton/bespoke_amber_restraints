@@ -2,7 +2,9 @@
 # usage: bash rfree_table.sh tag ...
 # R-free of the water-addition test for each map, mean of the 2 jiggled starts (each in brackets): before water
 # building (starthere refinement) and after altconf rounds 1-3, from the "Final R-work" line of each refinement log
-X=/home2/jamesh/projects/amber/bulk_solvent/water_models/example_check
+# settings (environment variables; see compute_settings.sourceme.template):
+export BENCH=${BENCH:-$(cd "$(dirname "$0")/../.." && pwd)}
+X=$BENCH/water_models/example_check
 printf "%-12s %-22s %-22s %-22s %-22s\n" tag none r1 r2 r3
 for t in "$@"; do
   line=$(printf "%-12s" $t)

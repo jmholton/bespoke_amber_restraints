@@ -8,8 +8,10 @@
 #   (MD = the same mix with HID64 was built by setup_s68_builds.sh)
 # HIE64 is written as EE's protonation.txt does (blank name: tleap's default HIE -> the CHIE amide of tleap_stub.in).
 # usage: setup_s68_more.sh   (then launch_s68_controls.sh PE:build_s68_PE ...)
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test
+H=$AMBER_WORK/1aho_hurry_test
 declare -A SRC=( [PE]=build_s68_PD [DE]=build_s68_DD [ME]=build_s68_MD )
 declare -A P54=( [PE]="HIP HIP HIP HIP" [DE]="HID HID HID HID" [ME]="HIP HID HIP HID" )
 for v in PE DE ME; do

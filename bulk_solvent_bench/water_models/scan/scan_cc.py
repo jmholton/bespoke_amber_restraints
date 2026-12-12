@@ -2,7 +2,10 @@
 # and the amplitude ratio, then a matrix of the low-resolution CC (inf-5 A, where bulk solvent matters most)
 from iotbx import mtz
 from cctbx.array_family import flex
-X = "/home2/jamesh/projects/amber/bulk_solvent/water_models/example_check/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+X = BENCH + "/water_models/example_check/"
 def get(fn):
     for a in mtz.object(X + fn).as_miller_arrays():
         if a.is_complex_array(): return a

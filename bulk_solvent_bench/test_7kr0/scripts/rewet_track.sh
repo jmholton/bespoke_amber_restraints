@@ -6,7 +6,9 @@
 # model of the round before and refines it.  Three seeds per round (1, 2, 3), the model carried on is the median
 # R-free seed's.  Stops when nothing more can be placed, or after max_rounds (10), then a 20-cycle convergence step.
 # Resumes: finished refinements (<prefix>_001.pdb) and builds (w<n>.pdb) are kept.  Summary lines in track.log.
-S=/home2/jamesh/projects/amber/bulk_solvent/test_7kr0/scripts
+# settings (environment variables; see compute_settings.sourceme.template):
+export BENCH=${BENCH:-$(cd "$(dirname "$0")/../.." && pwd)}
+S=$BENCH/test_7kr0/scripts
 dir=$1; dry=$2; sol=$3; maxr=${4:-10}
 cd "$dir" || exit 9
 log() { echo "$(date +%H:%M) $*" >> track.log; }

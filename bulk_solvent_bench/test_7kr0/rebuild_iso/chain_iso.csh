@@ -3,8 +3,13 @@
 # bulk solvent: round 0 refines the bare ensemble; rounds 1-3 add mFo-DFc peaks with ens_waters.py (conformer-aware,
 # held occupancies) to the previous round's seed-1 model and refine (run_ref.csh: PRISM's standing recipe, 5 cycles).
 # Round 3 also refines from seed 2.
-set S = /home2/jamesh/projects/amber/bulk_solvent/test_7kr0/scripts
-cd /home2/jamesh/projects/amber/bulk_solvent/test_7kr0/rebuild_iso
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/test_7kr0/scripts
+cd $BENCH/test_7kr0/rebuild_iso
 foreach sol ( flat md )
   set map = flat
   if( $sol == md ) set map = md_opc.mtz

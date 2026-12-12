@@ -6,11 +6,18 @@
 #    -> calib/water_*.out
 # 2) the same paths on frozen coordinates: w1_100ns prod_50, prod_100 with dt = 1e-5 ps, 20 steps, every step
 #    printed, restrained and not -> calib/frozen_<seg>_<r|u><ntp>.out
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/pressure_test/calib
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan/w1_100ns
+set D = $BENCH/water_models/pressure_test/calib
 if( ! -d $D ) mkdir $D
 cd $D
-source /home2/jamesh/projects/amber/bulk_solvent/compute_settings.sourceme >& /dev/null
+if (-e $BENCH/compute_settings.sourceme) then
+  source $BENCH/compute_settings.sourceme >& /dev/null
+endif
 cat << EOF >! tleap.in
 source leaprc.water.opc
 x = loadpdb $S/opc.pdb

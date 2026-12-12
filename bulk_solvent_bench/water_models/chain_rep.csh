@@ -1,7 +1,12 @@
 #! /bin/tcsh -f
 # usage: chain_rep.csh rundir   (replicate run, 2 x 1 ns): map from ns 1-2, refined from 4 jiggled starts
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/..
+  setenv BENCH `cd $BENCH && pwd`
+endif
 set r = $1
-set W = /home2/jamesh/projects/amber/bulk_solvent/water_models
+set W = $BENCH/water_models
 while ( ! -e $W/$r/prod_2.rst7 )
   if( -e $W/$r/run.log ) then
     grep -q "ERROR" $W/$r/run.log

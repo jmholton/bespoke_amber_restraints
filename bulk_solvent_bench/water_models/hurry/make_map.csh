@@ -2,8 +2,13 @@
 # usage: make_map.csh tag   (on octamus1)  solvent map of the frames sets.txt lists for tag -> hurry/map_<tag>.mtz
 # (extract_frames.csh per run, render_frames.py at uniform B, 10 unless the line has B=<value>; frames translated onto
 # the run's alignment reference first if the line has align); the frame PDBs are removed afterwards
-set D = /home2/jamesh/projects/amber/bulk_solvent/water_models/hurry
-source /home2/jamesh/projects/amber/bulk_solvent/programs.sourceme >& /dev/null
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set D = $BENCH/water_models/hurry
+source $BENCH/programs.sourceme >& /dev/null
 set tag = $1
 set specs = `awk -v t=$tag '$1==t{for(i=2;i<=NF;++i)if($i!~/^B=/&&$i!="align")print $i}' $D/sets.txt`
 set B = `awk -v t=$tag '$1==t{for(i=2;i<=NF;++i)if($i~/^B=/)print substr($i,3)}' $D/sets.txt`

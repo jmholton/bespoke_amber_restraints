@@ -1,10 +1,14 @@
 from iotbx import mtz
 from cctbx.array_family import flex
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+SOLVENT_EXAMPLE = os.environ.get("SOLVENT_EXAMPLE") or os.path.join(os.getcwd(), "phenix_user_solvent/example")
 def get(fn, lab):
     for a in mtz.object(fn).as_miller_arrays():
         if a.info().label_string() == lab: return a.as_non_anomalous_array().map_to_asu()
-E = "/home/jamesh/projects/phenix_user_solvent/example/solvent_Fpart.mtz"
-P = "/home2/jamesh/projects/amber/bulk_solvent/water_models/phenix/"
+E = SOLVENT_EXAMPLE + "/solvent_Fpart.mtz"
+P = BENCH + "/water_models/phenix/"
 md19 = get("solvent_RestAll_sf.mtz", "FC,PHIC")
 ex = get(E, "Fpart,PHIpart")
 ours = {"opc 10 ns": get(P + "opc_10ns.mtz", "FPART,PHIPART"), "spce 10 ns": get(P + "spce_10ns.mtz", "FPART,PHIPART")}

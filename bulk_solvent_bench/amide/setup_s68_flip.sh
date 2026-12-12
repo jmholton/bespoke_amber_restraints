@@ -7,8 +7,11 @@
 # picker already treats ND1/CD2 and CE1/NE2 as one atom (centroids_nearby "twirl"), so restraints are unchanged; only
 # the chemistry (which ring atoms are N and carry the N-H) differs.  Known-wrong labels: tests whether the MD
 # measures can see a ring N/C label at all.     usage: setup_s68_flip.sh   (then build_s68.csh / launch)
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export AMBER_PYTHON=${AMBER_PYTHON:-python3}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test; s=$H/build_s68_PD; d=$H/build_s68_PDp
+H=$AMBER_WORK/1aho_hurry_test; s=$H/build_s68_PD; d=$H/build_s68_PDp
 [ -e $d/Prod.rst7 ] && { echo "$d already built"; exit 0; }
 mkdir -p $d
 for f in refined.pdb protonation.txt tleap_stub.in netfrc0_stub.in omegafix_stub.in NH4.cif NH4.frcmod NH4.mol2 \
@@ -26,4 +29,4 @@ awk 'BEGIN{sw["ND1"]="CD2";sw["CD2"]="ND1";sw["CE1"]="NE2";sw["NE2"]="CE1"}
        $0=substr($0,1,30) xyz[key($0)" "sw[substr($0,14,3)]] substr($0,67); ++n}
      {print} END{print n" His54 ring atoms moved to their flip partner" > "/dev/stderr"}' $s/amberme.pdb $s/amberme.pdb > $d/amberme.pdb
 [ $(wc -l < $d/amberme.pdb) -eq $(wc -l < $s/amberme.pdb) ]
-/scratch/jamesh/programs/amber22/miniconda/bin/python3 /scratch/jamesh/projects/amber/amide/his_chi.py $s/amberme.pdb $d/amberme.pdb res=54
+$AMBER_PYTHON $AMBER_WORK/amide/his_chi.py $s/amberme.pdb $d/amberme.pdb res=54

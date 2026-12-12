@@ -3,7 +3,10 @@
 # much each part's own map changed (CC late vs early)
 import numpy as np
 import gemmi
-W = "/home2/jamesh/projects/amber/bulk_solvent/water_models/scan/w1_100ns/windows/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
+W = BENCH + "/water_models/scan/w1_100ns/windows/"
 def get(fn):
     m = gemmi.read_mtz_file(W + fn)
     return m, m.column_with_label("FPART").array * np.exp(1j * np.radians(m.column_with_label("PHIPART").array))

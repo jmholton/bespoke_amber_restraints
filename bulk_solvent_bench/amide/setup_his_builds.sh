@@ -11,9 +11,12 @@
 # omits them): His64 HD1 0.54 / HE2 0.15, His54 HD1 0.76 / HE2 0.57, in units of a backbone amide H (+-0.26 null sd).
 # A chain-final HID becomes CHID in tleap (leaprc addPdbResMap), so CHID is redefined as the amide exactly like CHIE.
 # usage: setup_his_builds.sh        (then launch_his_tests.sh)
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+export AMBER_PYTHON=${AMBER_PYTHON:-python3}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test; O=$H/build_2s2r_amide
-P=/scratch/jamesh/programs/amber22/miniconda/bin/python3
+H=$AMBER_WORK/1aho_hurry_test; O=$H/build_2s2r_amide
+P=$AMBER_PYTHON
 declare -A H54=( [EE]="HIE HIE HIE HIE" [ED]="HIE HIE HIE HIE" [DD]="HID HID HID HID" [PD]="HIP HIP HIP HIP" [MD]="HIP HID HIP HID" )
 declare -A H64=( [EE]="-" [ED]="HID" [DD]="HID" [PD]="HID" [MD]="HID" )
 for v in EE ED DD PD MD; do

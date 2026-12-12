@@ -2,7 +2,12 @@
 # usage: eval.csh tag [map.mtz]   (default map: scan/<tag>/bulk_solvent.mtz, waited for)
 # refines with the map on bl831: example model (starthere, water occupancies) from 2 jiggled starts, deposited
 # model (withwater, refme_small) from 4; then the difference-map blobs of the first example refinement
-set W = /home2/jamesh/projects/amber/bulk_solvent/water_models
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set W = $BENCH/water_models
 set tag = $1
 set map = $W/scan/$tag/bulk_solvent.mtz
 if( $#argv > 1 ) set map = $2

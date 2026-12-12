@@ -4,6 +4,9 @@
 import sys
 import numpy as np
 import gemmi
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+BENCH = os.environ.get("BENCH") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 tag, pdb, mtz = sys.argv[1:4]
 ntop = int(sys.argv[4]) if len(sys.argv) > 4 else 8
 st = gemmi.read_structure(pdb); st.setup_entities()
@@ -19,8 +22,8 @@ masker.put_mask_on_float_grid(mask, dry[0])
 mk = np.array(mask, copy=False) > 0.5
 # 2019 core water sites (deposited waters restrained in >=24 of 48 copies)
 core = []
-dep = gemmi.read_structure("/home2/jamesh/projects/amber/bulk_solvent/phenix_check/withwater.pdb")
-cnt = np.loadtxt("/home2/jamesh/projects/amber/bulk_solvent/water_models/lineage/waters/counts_deposited.txt", usecols=1)
+dep = gemmi.read_structure(BENCH + "/phenix_check/withwater.pdb")
+cnt = np.loadtxt(BENCH + "/water_models/lineage/waters/counts_deposited.txt", usecols=1)
 iw = 0
 for res in dep[0][0]:
     if res.name == "HOH":

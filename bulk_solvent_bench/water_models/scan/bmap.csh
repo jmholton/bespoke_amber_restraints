@@ -3,8 +3,13 @@
 # re-renders scan/<run>/solvent.nc (the solvent-only production trajectory bulk_solvent_runme kept) with other water
 # B factors, through nc2mtz_gemmi.com from the bulk_solvent clone of bespoke_amber_restraints (has the water
 # extra-point B fix) -> scan/<run>/bmaps/map_<variant>.mtz (FPART PHIPART, as bulk_solvent.mtz)
-set S = /home2/jamesh/projects/amber/bulk_solvent/water_models/scan
-set R = /home2/jamesh/projects/amber/bulk_solvent/bespoke_amber_restraints
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/water_models/scan
+set R = $BENCH/bespoke_amber_restraints
 set run = $1
 set variant = $2
 set args = ( $argv[3-] )

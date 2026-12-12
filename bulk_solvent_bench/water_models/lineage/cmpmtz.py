@@ -2,7 +2,11 @@
 import sys
 from iotbx import mtz
 from cctbx.array_family import flex
-E = "/home/jamesh/projects/phenix_user_solvent/example/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+SOLVENT_EXAMPLE = os.environ.get("SOLVENT_EXAMPLE") or os.path.join(os.getcwd(), "phenix_user_solvent/example")
+AMBER_PROJECTS = os.environ.get("AMBER_PROJECTS") or os.getcwd()
+E = SOLVENT_EXAMPLE + "/"
 def load(fn):
     out = {}
     for a in mtz.object(fn).as_miller_arrays():
@@ -16,7 +20,7 @@ for fn in sys.argv[1:]:
         arr = load(fn)
     except Exception as e:
         print(fn, "unreadable", e); continue
-    out = [fn.replace("/home2/jamesh/projects/amber/", "~amber/").replace("/home/jamesh/projects/", "~p/")]
+    out = [fn.replace(AMBER_PROJECTS.rstrip("/") + "/", "~amber/")]
     for lab, a in arr.items():
         if not a.is_similar_symmetry(ex):
             out.append("%s: different symmetry %s" % (lab, a.unit_cell().parameters())); break

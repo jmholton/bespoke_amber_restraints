@@ -22,8 +22,10 @@
 # Does the strain follow the disulfide conformer or the copy index?  Everything else as build_s68_DD (salt, ACY, stubs);
 # DD and DE share one amberme.pdb.  Then: launch_s68_controls.sh DX:build_s68_DX DY:build_s68_DY ...
 # usage: setup_s68_mix64.sh [arms]
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
 set -e
-H=/scratch/jamesh/projects/amber/1aho_hurry_test; s=$H/build_s68_DD
+H=$AMBER_WORK/1aho_hurry_test; s=$H/build_s68_DD
 declare -A P64=( [DX]="E E D D" [DY]="D D E E" [DDsw]="D D D D" [DEsw]="E E E E" [DDb13]="D D D D" [DEb13]="E E E E" \
            [LS1]="E D E D" [LS2]="D E D E" [LS3]="E D E D" [LS4]="D E D E" )
 # copies that get the alt-B Cys12/Cys63 graft (build_s68_DD has it in 3 4)

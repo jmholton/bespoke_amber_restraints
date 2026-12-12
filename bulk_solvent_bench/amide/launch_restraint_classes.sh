@@ -8,8 +8,10 @@
 #   rc_bb_w  backbone N CA C O + waters (+ salt), density-weighted                b5sd1 + repick_itr=0 release_itr=0
 #   rc_ca1   CA only at fixed k 1, no waters                                      fixed
 #   rc_k10   every restrained atom at fixed k 10 (9.9999)                         fixed
-# Run on octamus1:  ssh octamus1 'bash /scratch/jamesh/projects/amber/amide/launch_restraint_classes.sh'
-S=/scratch/jamesh/projects/amber; H=$S/1aho_hurry_test; code=code_391d233
+# Run from $AMBER_WORK (on the GPU host):  bash amide/launch_restraint_classes.sh 
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+S=$AMBER_WORK; H=$S/1aho_hurry_test; code=code_391d233
 runs="rc_dw_w:b5sd1:none: rc_dw:b5sd1:nohoh:repick_hohscale=1000 rc_bb_w:b5sd1:backbone:repick_itr=0,release_itr=0
       rc_ca1:fixed:ca1: rc_k10:fixed:k10:"
 [ -n "$1" ] && runs="$*"

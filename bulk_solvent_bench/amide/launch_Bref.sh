@@ -18,8 +18,10 @@
 #   BfrZ  Bfr with the rZ reference: is the per-atom B gain in R-free real once the B update cannot see the free set?
 # Reference arms: reference.mtz replaced, reference.map deleted (regenerated from it on the next iteration).
 # Pipeline R (fofc_Rplot) is R against reference.mtz, so score reference arms against Fobs (refmaps/fobs_R.py).
-# Run on octamus1:  ssh octamus1 'bash /scratch/jamesh/projects/amber/amide/launch_Bref.sh Bfr B0 rA rFo r2F'
-S=/scratch/jamesh/projects/amber; H=$S/1aho_hurry_test; R=$S/amide/refmaps; mx=300; fork=200; code=code_brestr_1129
+# Run from $AMBER_WORK (on the GPU host):  bash amide/launch_Bref.sh Bfr B0 rA rFo r2F
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+S=$AMBER_WORK; H=$S/1aho_hurry_test; R=$S/amide/refmaps; mx=300; fork=200; code=code_brestr_1129
 PB="min_align_weight=0 Bfac_file=Bfac.pdb Bfac_maxmod=2 Bfac_modmode=mult Bfac_min=0 Badjust_itr=1 thrubond_avg_B=0 render_B_adjust=0"
 declare -A OPT=( [Bfr]="$PB Bfac_restrained=freeze" [B0]="$PB Bfac_restrained=0" [Bp5]="$PB Bfac_min=0.5 Bfac_restrained=0" [rA]="min_align_weight=0" \
                  [rFo]="min_align_weight=0" [r2F]="min_align_weight=0" [c]="min_align_weight=0" \

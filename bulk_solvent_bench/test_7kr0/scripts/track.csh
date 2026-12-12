@@ -2,7 +2,12 @@
 # usage: track.csh dir sol first   (on octamus1)  resume one bulk solvent's rounds of a rebuild chain (chain.csh,
 # chain_iso.csh) from round <first>: wait for the round before it to finish, refine it again if it left no model,
 # then build (ens_waters.py, unless w<n>_<sol>.pdb is already there) and refine each round to 3 (seed 2 in round 3)
-set S = /home2/jamesh/projects/amber/bulk_solvent/test_7kr0/scripts
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set S = $BENCH/test_7kr0/scripts
 set dir = $1
 set sol = $2
 set first = $3

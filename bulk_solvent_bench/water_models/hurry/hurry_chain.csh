@@ -3,7 +3,12 @@
 # the water-addition test for each map: example model from 2 jiggled starts (run_exocc.csh), then the three altconf
 # add_waters rounds (addwater/rounds_close.csh), all tags side by side.  Maps: hurry/map_<tag>.mtz for hl_* tags;
 # o_<tag> runs example_check/scan_<tag>_map.mtz (a scan map) here, o_md2019 the 2019 map.
-set W = /home2/jamesh/projects/amber/bulk_solvent/water_models
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+set W = $BENCH/water_models
 set X = $W/example_check
 set tags = ( $argv )
 cd $X

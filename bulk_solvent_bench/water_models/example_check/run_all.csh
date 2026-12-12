@@ -1,5 +1,10 @@
 #! /bin/tcsh -f
-cd /home2/jamesh/projects/amber/bulk_solvent/water_models/example_check
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/../..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+cd $BENCH/water_models/example_check
 foreach j ( 1 2 3 4 )
   ./run_ex.csh flat flat $j >&! ex_flat_j${j}.out &
   ./run_ex.csh example_map.mtz example $j Fpart PHIpart >&! ex_example_j${j}.out &

@@ -6,7 +6,9 @@
 # (except that restraints change between the two halves). R vs reference.mtz exactly as optimize_weights (diff.com
 # "correct F"), reproduces fofc_Rplot.txt for k=1.
 # usage: avg_window_R.sh rundir first last "k1 k2 ..."   -> prints  k  block_start  R%
-R=/scratch/jamesh/projects/amber/bespoke_amber_restraints
+# settings (environment variables; see compute_settings.sourceme.template):
+export AMBER_WORK=${AMBER_WORK:-$PWD}
+R=$AMBER_WORK/bespoke_amber_restraints
 D=$(cd $1 && pwd); i0=$2; i1=$3; ks=${4:-"1 2 4 8 16 25 50"}
 W=/dev/shm/$USER/avgwin_$$; mkdir -p $W; cd $W; cp $D/reference.mtz .
 for k in $ks; do

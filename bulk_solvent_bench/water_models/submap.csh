@@ -2,13 +2,18 @@
 # solvent map from production segments first..N (1 ns each) of one water-model run, as section 11 of
 # bulk_solvent_runme.com does
 # usage: submap.csh rundir N [first]  ->  rundir/maps_${tag}/bulk_solvent_${tag}.mtz, tag = Nns or first-Nns
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/..
+  setenv BENCH `cd $BENCH && pwd`
+endif
 set top = `cd $1 ; pwd`
 set n = $2
 set first = 1
 if( $#argv > 2 ) set first = $3
 set tag = ${n}ns
 if( $first != 1 ) set tag = ${first}-${n}ns
-set path = ( /home2/jamesh/projects/amber/bulk_solvent/water_models/repo_3140b19 $path )
+set path = ( $BENCH/water_models/repo_3140b19 $path )
 cd $top
 source compute_settings.sourceme
 mkdir -p maps_${tag}

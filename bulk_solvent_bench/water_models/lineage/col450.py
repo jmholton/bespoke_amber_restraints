@@ -1,7 +1,11 @@
 from iotbx import mtz
 from cctbx.array_family import flex
-S = "/home2/jamesh/projects/amber/1aho_refine/best_Rfree/longrun/squish25/"
-E = "/home/jamesh/projects/phenix_user_solvent/example/"
+import os
+# settings (environment variables; see compute_settings.sourceme.template):
+AMBER_PROJECTS = os.environ.get("AMBER_PROJECTS") or os.getcwd()
+SOLVENT_EXAMPLE = os.environ.get("SOLVENT_EXAMPLE") or os.path.join(os.getcwd(), "phenix_user_solvent/example")
+S = AMBER_PROJECTS + "/1aho_refine/best_Rfree/longrun/squish25/"
+E = SOLVENT_EXAMPLE + "/"
 def load(fn): return {a.info().label_string(): a for a in mtz.object(fn).as_miller_arrays()}
 ex = load(E + "solvent_Fpart.mtz")["Fpart,PHIpart"]
 exr = load(E + "refme.mtz")["Fpart,PHIpart"]

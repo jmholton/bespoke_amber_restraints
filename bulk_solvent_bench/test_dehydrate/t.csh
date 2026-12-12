@@ -1,7 +1,16 @@
 #! /bin/tcsh -f
-cd /home2/jamesh/projects/amber/bulk_solvent/test_dehydrate
+# settings (environment variables; see compute_settings.sourceme.template):
+if (! $?BENCH) then
+  setenv BENCH `dirname $0`/..
+  setenv BENCH `cd $BENCH && pwd`
+endif
+if (! $?BESPOKE) then
+  setenv BESPOKE `dirname $0`/../..
+  setenv BESPOKE `cd $BESPOKE && pwd`
+endif
+cd $BENCH/test_dehydrate
 source compute_settings.sourceme
-set path = ( /home/jamesh/projects/git/bespoke_amber_restraints $path )
+set path = ( $BESPOKE $path )
 dehydrate_amber_runme.com xtal.prmtop hydrated.rst7 maxreject=5 mtzfile=reference0.mtz mtzlabel=Fref notthese=none >&! dehydrate.log
 echo "dehydrate exit $status"; egrep "eliminating|stripping res|ERROR" dehydrate.log
 head -2 drierref.crd | cut -c1-60
