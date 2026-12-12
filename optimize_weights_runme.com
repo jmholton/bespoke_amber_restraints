@@ -382,9 +382,9 @@ set nwaters = ""
 
 set debug = 0
 
-# need better scratch-finding logic perhaps
-set scratch = /scratch/${USER}/opt_`hostname -s`_$$_
-mkdir -p /scratch/${USER}
+# default scratch: ./tmp in the run directory (srun steps on other nodes can see it).
+# Override with "set scratch = ..." in compute_settings.sourceme or user_settings.sourceme.
+set scratch = ${cwd}/tmp/opt_`hostname -s`_$$_
 
 # commands to run jobs: on this machine unless compute_settings.sourceme says otherwise (e.g. SLURM queues)
 set sruncpu = ""
@@ -433,7 +433,7 @@ set t = $tempfile
 
 # find a place for scratch
 set base = `basename $scratch`
-foreach scratch ( $scratch /data/${USER}/scratch/${base}/ /scratch/${USER}/${base}/ /dev/shm/${USER}/${base}/ /tmp/${USER}/${base}/ )
+foreach scratch ( $scratch /dev/shm/${USER}/${base}/ /tmp/${USER}/${base}/ )
   mkdir -p ${scratch} >& /dev/null
   if(-w ${scratch}) then
     echo "scratch = $scratch is writable"
