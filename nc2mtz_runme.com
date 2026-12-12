@@ -15,7 +15,9 @@ set debug = 0
 
 set keeptraj = 0
 
-set tempfile = /dev/shm/jamesh/temp_$$_traj/
+if (! $?USER) setenv USER `id -un`
+set tempfile = /dev/shm/${USER}/temp_$$_traj/
+if (! -w /dev/shm) set tempfile = ./tmp/temp_$$_traj/
 
 set pdir = `dirname $0`
 

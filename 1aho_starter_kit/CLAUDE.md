@@ -69,14 +69,14 @@ compute_settings.sourceme.template
 | Protein ligand | none | LIG (AMPPNP) |
 | Salt | NH4 + ACY | NH4 + SO4 |
 | HIS count | 2 | 10 |
-| Private model? | No (use PDB deposit) | Yes (Dirk's model) |
+| Private model? | No (use PDB deposit) | Yes (a collaborator's unpublished model) |
 | MTZ labels | Already FP/SIGFP/FreeR_flag | Must rename with cad |
 | badlinks | Not needed | Required (Lys-LIG bond) |
 
 
 ## Setup (tcsh)
 
-    set pdir = ~/projects/git/bespoke_amber_restraints
+    set pdir = /path/to/bespoke_amber_restraints     # wherever you cloned it
     set path = ( $pdir $path )
 
     # site settings (program paths, SLURM partitions): copy once, then edit

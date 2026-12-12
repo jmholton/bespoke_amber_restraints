@@ -96,7 +96,7 @@ Now use the SMV image example from [int2float][int2float] to convert the X-ray i
 float values. Get an SMV x-ray image here:
 
 ```bash
-wget http://bl831.als.lbl.gov/example_data_sets/ALS/831/Gd_lyso1/ALS831_lyso_Gd_001.img
+wget https://bl831.als.lbl.gov/example_data_sets/ALS/831/Gd_lyso1/ALS831_lyso_Gd_001.img
 ```
 
 ![](ALS831_lyso_Gd_001_tmb.jpg) ![](ALS831_lyso_Gd_001_zoom_tmb.jpg)

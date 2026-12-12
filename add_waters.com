@@ -306,7 +306,11 @@ if($?altconf && "$found" != "0") then
     endif
     if(! -x $PY) set PY = phenix.python
     set waterconf = `dirname $0`/waterconf.awk
-    if(! -e $waterconf) set waterconf = ~/projects/git/bespoke_amber_restraints/waterconf.awk
+    if(! -e $waterconf) set waterconf = `which waterconf.awk |& awk '/^\//{print;exit}'`
+    if("$waterconf" == "") then
+      set BAD = "waterconf.awk not found: put bespoke_amber_restraints on the PATH"
+      goto exit
+    endif
     $PY `dirname $0`/close_waters.py ${tempfile}context.pdb new_water.pdb \
       $mindist $clashdist >! ${tempfile}conf_in.pdb
     awk -v clashdist=$clashdist -f $waterconf ${tempfile}conf_in.pdb >! ${tempfile}conf_out.pdb

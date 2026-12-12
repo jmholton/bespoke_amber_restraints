@@ -28,7 +28,7 @@
 #
 # Usage: in a fresh working directory with bespoke_amber_restraints (and starter_kit) linked as for
 #   1aho_example_runme.com, and the site's compute_settings.sourceme:
-#     ln -s ~/projects/git/bespoke_amber_restraints .
+#     ln -s /path/to/bespoke_amber_restraints .
 #     ln -s bespoke_amber_restraints/1aho_starter_kit starter_kit
 #     bespoke_amber_restraints/1aho_supercell_example_runme.com [key=value ...] |& tee super.log
 #   Each part skips when its output exists, so a killed run resumes by running the same command.
@@ -42,7 +42,9 @@ set super_mult = 4,4,6
 set salt       = ( NH4 ACY )
 set salt_conc  = 0.68
 # the converged single-cell weights: an optimize_weights run directory and the iteration to take them from
-set seed_run   = /scratch/jamesh/projects/amber/1aho_hurry_test/ff19_opc_s68_DD
+# (e.g. the last optN directory of a finished 1aho_example_runme.com).  No default: give seed_run=<dir> on the
+# command line, or "set seed_run = <dir>" in compute_settings.sourceme.
+set seed_run   = ""
 set seed_itr   = 200
 # copies of the seed cell (1-4) that carry the deposit's alt-B disulfide (the s68 builds graft it into 3 and 4)
 set seed_altB  = "3 4"
@@ -56,6 +58,9 @@ set copy_charge = 2
 # production
 set prod_ns    = 0.5
 set maxitr     = 2000
+
+# site settings first, so that key=value on the command line overrides them
+if (-e compute_settings.sourceme) source compute_settings.sourceme
 
 foreach Arg ( $* )
   set assign = `echo $Arg | awk '{print ( /=/ )}'`
@@ -80,11 +85,18 @@ if (! -d $pdir) then
   set BAD = "no bespoke_amber_restraints here: ln -s <repo> bespoke_amber_restraints"
   goto exit
 endif
-if (-e compute_settings.sourceme) source compute_settings.sourceme
-if (! $?AMBERHOME) then
+if (! $?AMBERHOME && -e /programs/amber22/amber.csh) then
   set _here = $cwd
   cd /programs/amber22 && source amber.csh
   cd $_here
+endif
+if (! $?AMBERHOME) then
+  set BAD = "AMBERHOME is not set: source your Amber's amber.csh, or set it up in compute_settings.sourceme"
+  goto exit
+endif
+if ("$seed_run" == "") then
+  set BAD = "no seed_run: give seed_run=<optimize_weights run directory> (e.g. the last optN of 1aho_example_runme.com)"
+  goto exit
 endif
 foreach f ( restraints_for_${seed_itr}.pdb tleap_stub.in NH4.mol2 NH4.frcmod ACY.mol2 ACY.frcmod )
   if (! -e ${seed_run}/$f) then

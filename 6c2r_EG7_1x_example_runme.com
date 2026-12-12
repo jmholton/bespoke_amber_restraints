@@ -2,7 +2,7 @@
 # 6c2r_EG7_1x_example_runme.com
 # Aurora Kinase A with EG7 inhibitor — single unit cell (super_mult=1,1,1) crystallographic Amber MD
 # Starting from PDB deposit 6c2r (EG7 inhibitor, 1.9 Å, P41212).
-# EG7 force-field uses Dirk's CIF (elbow.EG7_04202024.cif) with correct protonation
+# EG7 force-field uses the depositor's CIF (elbow.EG7_04202024.cif) with correct protonation
 # state, which differs from the PDB monomer library version.
 #
 # See also: example_setup_notes.com (1aho, no ligand, 0.965 Å, single cell)
@@ -18,7 +18,7 @@
 #
 #   System         min_lig_weight   halfrho_neg   notes
 #   6c2r / EG7     0.1              3.5           this script
-#   6c2r / AMPPNP  0.01             3.5           Dirk's private dataset; badlinks=1
+#   6c2r / AMPPNP  0.01             3.5           a collaborator's private dataset; badlinks=1
 #   1aho           0                3.5           no ligand
 #
 # Optimization stages (each seeds from the previous stage's last iteration and
@@ -43,7 +43,7 @@ set super_mult = 1,1,1
 set salt      = ( NH4 SO4 )
 set salt_conc = 0.15
 set badlinks  = 0      # EG7 does not create spurious Lys-LIG bonds
-                       # Set badlinks=1 for the AMPPNP / Dirk dataset
+                       # Set badlinks=1 for the AMPPNP (private) dataset
 
 # hurry = fast smoke-test mode (CLI append 'hurry').  Skips ALL crystallographic-
 # prep refinement AND model building — buildout, converge_refmac, garr, and the
@@ -81,7 +81,7 @@ NOTE: no starter kit at $skit — running fully standalone.
   otherwise antechamber AM1-BCC), and HIS protonation is determined by QM.
   That setup is slower, and EG7 gets the PDB monomer-library protonation rather
   than a curated one.  To use a kit instead, symlink it and point skit at it:
-    ln -sf ~/projects/amber/6c2r_AMPPNP/claude/starter_kit/ starter_kit
+    ln -sf /path/to/6c2r_starter_kit/ starter_kit
 EOF
 endif
 

@@ -276,15 +276,21 @@ endif
 
 # --- GPU structure-factor engine (sfcalc_gpu_collapse) ------------------------
 # Locate the GPU sfcalc binary (ships with sfcalc_gpu.so + libcufft.so.11 in the
-# same dir).  Override with sfcalc_gpu=/path/to/sfcalc_gpu_collapse on the cmdline.
+# same dir).  Override with sfcalc_gpu=/path/to/sfcalc_gpu_collapse on the cmdline, or
+# "set sfcalc_gpu = ..." in compute_settings.sourceme, or the SFCALC_GPU environment variable;
+# otherwise it is looked for next to these scripts, then on the PATH.
 if( ! $?sfcalc_gpu ) set sfcalc_gpu = ""
+if( "$sfcalc_gpu" == "" && $?SFCALC_GPU ) set sfcalc_gpu = "$SFCALC_GPU"
 if( "$sfcalc_gpu" == "" ) then
-  foreach d ( ${pdir}/sfcalc_gpu ${pdir} /home/jamesh/projects/fft_symmetry/claude_test )
+  foreach d ( ${pdir}/sfcalc_gpu ${pdir} )
     if( -x $d/sfcalc_gpu_collapse ) then
       set sfcalc_gpu = $d/sfcalc_gpu_collapse
       break
     endif
   end
+endif
+if( "$sfcalc_gpu" == "" ) then
+  set sfcalc_gpu = `which sfcalc_gpu_collapse |& awk '/^\//{print;exit}'`
 endif
 if( "$sfcalc_gpu" == "" ) then
   set BAD = "sfcalc_gpu_collapse not found - pass sfcalc_gpu=/path/to/sfcalc_gpu_collapse"

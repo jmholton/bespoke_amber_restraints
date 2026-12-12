@@ -20,7 +20,7 @@
 #   System         min_lig_weight   halfrho_neg   notes
 #   1aho           0                3.5           this script; no ligand, single cell
 #   6c2r / EG7     0.1              3.5           see 6c2r_EG7_1x_example_runme.com
-#   6c2r / AMPPNP  0.01             3.5           Dirk's private dataset; badlinks=1
+#   6c2r / AMPPNP  0.01             3.5           a collaborator's private dataset; badlinks=1
 #
 # Optimization stages (each seeds from the previous stage's last iteration and
 # runs in the background until a monitor detects its convergence signal):
@@ -102,7 +102,7 @@ NOTE: no starter kit at $skit — running fully standalone.
   works, otherwise antechamber AM1-BCC), and HIS protonation is determined by QM.
   1aho has no protein ligand, so there is nothing else to parameterize.  Setup is
   a bit slower than with a kit; to use one, symlink it and point skit at it:
-    ln -sf ~/projects/git/bespoke_amber_restraints/1aho_starter_kit starter_kit
+    ln -sf /path/to/bespoke_amber_restraints/1aho_starter_kit starter_kit
 EOF
 endif
 

@@ -59,7 +59,7 @@ It is 32x32x32 voxels and each voxel is 4 bytes so 32*32*32*4 = 131072 bytes. Bu
 
 ```
 ls -l 3Dball.map
--rw-r--r-- 1 jamesh 831_staff 132176 Feb  8 20:07 3Dball.map
+-rw-r--r-- 1 user group 132176 Feb  8 20:07 3Dball.map
 ```
 
 and 132176 - 131072 = 1104.
